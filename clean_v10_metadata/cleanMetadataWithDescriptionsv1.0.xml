@@ -1364,6 +1364,7 @@
       </EnumType>
       <EnumType Name="connectorType">
         <Member Name="sapIag" Value="0" />
+        <Member Name="sapAc" Value="1" />
         <Member Name="unknownFutureValue" Value="3" />
       </EnumType>
       <EnumType Name="consentRequestFilterByCurrentUserOptions">
@@ -2467,6 +2468,13 @@
         <Member Name="missed" Value="0" />
         <Member Name="subscriptionRemoved" Value="1" />
         <Member Name="reauthorizationRequired" Value="2" />
+      </EnumType>
+      <EnumType Name="lifecyclePolicyComplianceState">
+        <Member Name="compliant" Value="0" />
+        <Member Name="warning" Value="1" />
+        <Member Name="warningNotify" Value="2" />
+        <Member Name="nonCompliant" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
       </EnumType>
       <EnumType Name="lobbyBypassScope">
         <Member Name="organizer" Value="0" />
@@ -4244,6 +4252,14 @@
         <Member Name="aborted" Value="7" />
         <Member Name="unknownFutureValue" Value="8" />
       </EnumType>
+      <EnumType Name="printJobReleaseMethods" IsFlags="true">
+        <Member Name="none" Value="0" />
+        <Member Name="unknown" Value="1" />
+        <Member Name="badge" Value="2" />
+        <Member Name="biometrics" Value="4" />
+        <Member Name="usernamePassword" Value="8" />
+        <Member Name="unknownFutureValue" Value="16" />
+      </EnumType>
       <EnumType Name="printJobStateDetail">
         <Member Name="uploadPending" Value="0" />
         <Member Name="transforming" Value="1" />
@@ -4682,6 +4698,13 @@
         <Member Name="notOnboarded" Value="0" />
         <Member Name="onboarding" Value="1" />
         <Member Name="onboarded" Value="2" />
+      </EnumType>
+      <EnumType Name="reportAction">
+        <Member Name="unknown" Value="0" />
+        <Member Name="junk" Value="1" />
+        <Member Name="notJunk" Value="2" />
+        <Member Name="phish" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
       </EnumType>
       <EnumType Name="requestStatus">
         <Member Name="pending" Value="0" />
@@ -7382,6 +7405,10 @@
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset">
           <Annotation Term="Org.OData.Core.V1.Description" String="The date and time the agent identity was created. Read-only. Inherited from servicePrincipal." />
         </Property>
+        <Property Name="lifecyclePolicyComplianceState" Type="graph.lifecyclePolicyComplianceState" />
+        <Property Name="lifecyclePolicyComplianceStateLastModifiedDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="lifecyclePolicyComplianceStateReason" Type="Edm.String" />
+        <Property Name="lifecyclePolicyNonComplianceDisablementDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="managerApplications" Type="Collection(Edm.Guid)" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="The collection of application IDs designated as managers of this agent identity's backing agentIdentityBlueprint. Read-only; the value is server-managed and reflects the managerApplications of the backing agentIdentityBlueprint. To change the managers, an owner or administrator must update the managerApplications property on the backing agentIdentityBlueprint in the tenant where it's registered. For multitenant agent identity blueprints, admins in a tenant where the blueprint is only consumed can't make this change — they must ask an owner or administrator in the blueprint's home tenant. Not nullable. Returned only on $select." />
         </Property>
@@ -7398,6 +7425,10 @@
         </NavigationProperty>
       </EntityType>
       <EntityType Name="agentIdentityBlueprintPrincipal" BaseType="graph.servicePrincipal" OpenType="true">
+        <Property Name="lifecyclePolicyComplianceState" Type="graph.lifecyclePolicyComplianceState" />
+        <Property Name="lifecyclePolicyComplianceStateLastModifiedDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="lifecyclePolicyComplianceStateReason" Type="Edm.String" />
+        <Property Name="lifecyclePolicyNonComplianceDisablementDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="managerApplications" Type="Collection(Edm.Guid)" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="The collection of application IDs designated as managers of this agent identity blueprint principal's backing agentIdentityBlueprint. Read-only; the value is server-managed and reflects the managerApplications of the backing agentIdentityBlueprint. To change the managers, an owner or administrator must update the managerApplications property on the backing agentIdentityBlueprint in the tenant where it's registered. For multitenant agent identity blueprints, admins in a tenant where the blueprint is only consumed can't make this change — they must ask an owner or administrator in the blueprint's home tenant. Not nullable. Returned only on $select." />
         </Property>
@@ -8815,6 +8846,9 @@
       <EntityType Name="authenticationMethod" BaseType="graph.entity" Abstract="true">
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset">
           <Annotation Term="Org.OData.Core.V1.Description" String="Represents the date and time when an entity was created. Read-only." />
+        </Property>
+        <Property Name="lastUsedDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time of the authentication method's latest successful use, when usage data is available. Read-only. Nullable. The timestamp uses ISO 8601 format and is always in UTC. For example, 2026-10-28T15:30:00Z." />
         </Property>
       </EntityType>
       <EntityType Name="authenticationMethodConfiguration" BaseType="graph.entity" Abstract="true">
@@ -11516,6 +11550,7 @@
         <Property Name="manifestId" Type="Edm.String" />
         <Property Name="manifestVersion" Type="Edm.String" />
         <Property Name="ownerId" Type="Edm.String" />
+        <Property Name="owners" Type="Collection(graph.packageAccessEntity)" Nullable="false" />
         <Property Name="platform" Type="Edm.String" />
         <Property Name="publisher" Type="Edm.String" />
         <Property Name="requestStatus" Type="graph.copilotPackageRequestStatus" />
@@ -12059,6 +12094,9 @@
       </EntityType>
       <EntityType Name="deletedChat" BaseType="graph.entity" />
       <EntityType Name="deletedItemContainer" BaseType="graph.entity">
+        <NavigationProperty Name="lifecyclePolicies" Type="Collection(microsoft.graph.identityGovernance.lifecyclePolicy)" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="A collection of soft-deleted lifecycle policies." />
+        </NavigationProperty>
         <NavigationProperty Name="workflows" Type="Collection(microsoft.graph.identityGovernance.workflow)" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="Deleted workflows that end up in the deletedItemsContainer." />
         </NavigationProperty>
@@ -15589,6 +15627,9 @@
         </Property>
         <Property Name="completionDateTime" Type="Edm.DateTimeOffset">
           <Annotation Term="Org.OData.Core.V1.Description" String="Date time when the artifact's restoration completes." />
+        </Property>
+        <Property Name="destinationType" Type="graph.destinationType">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The restoration destination. The possible values are: new, inPlace, unknownFutureValue. Nullable. Use inPlace to restore to the original location." />
         </Property>
         <Property Name="error" Type="graph.publicError">
           <Annotation Term="Org.OData.Core.V1.Description" String="Contains error details if the restoration fails or completes with an error." />
@@ -21061,6 +21102,9 @@
         <NavigationProperty Name="printers" Type="Collection(graph.printer)" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="The list of printers registered in the tenant." />
         </NavigationProperty>
+        <NavigationProperty Name="pullPrintPrinters" Type="Collection(graph.pullPrintPrinter)" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The list of pull print printers registered in the tenant." />
+        </NavigationProperty>
         <NavigationProperty Name="services" Type="Collection(graph.printService)" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="The list of available Universal Print service endpoints." />
         </NavigationProperty>
@@ -21118,11 +21162,17 @@
         <Property Name="lastSeenDateTime" Type="Edm.DateTimeOffset">
           <Annotation Term="Org.OData.Core.V1.Description" String="The most recent dateTimeOffset when a printer interacted with Universal Print. Read-only." />
         </Property>
+        <Property Name="printerProvidedReleaseSupport" Type="graph.printerProvidedReleaseSupport" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The secure release capabilities that the physical printer reports as supported. Read-only." />
+        </Property>
         <Property Name="registeredDateTime" Type="Edm.DateTimeOffset" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="The DateTimeOffset when the printer was registered. Read-only." />
         </Property>
         <NavigationProperty Name="connectors" Type="Collection(graph.printConnector)">
           <Annotation Term="Org.OData.Core.V1.Description" String="The connectors that are associated with the printer." />
+        </NavigationProperty>
+        <NavigationProperty Name="pullPrintPrinters" Type="Collection(graph.pullPrintPrinter)">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The pull print printers that this printer is a member of." />
         </NavigationProperty>
         <NavigationProperty Name="shares" Type="Collection(graph.printerShare)">
           <Annotation Term="Org.OData.Core.V1.Description" String="The list of printerShares that are associated with the printer. Currently, only one printerShare can be associated with the printer. Read-only. Nullable." />
@@ -21175,6 +21225,9 @@
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="The DateTimeOffset when the printer share was created. Read-only." />
         </Property>
+        <Property Name="holdJobsForSecureRelease" Type="Edm.Boolean" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="Indicates whether print jobs that are sent to this printer share are held in the cloud until a user releases them at the printer." />
+        </Property>
         <Property Name="viewPoint" Type="graph.printerShareViewpoint">
           <Annotation Term="Org.OData.Core.V1.Description" String="Additional data for a printer share as viewed by the signed-in user." />
         </Property>
@@ -21195,19 +21248,22 @@
           <Annotation Term="Org.OData.Core.V1.Description" String="The users who have access to print using the printer." />
         </NavigationProperty>
         <NavigationProperty Name="printer" Type="graph.printer">
-          <Annotation Term="Org.OData.Core.V1.Description" String="The printer that this printer share is related to." />
+          <Annotation Term="Org.OData.Core.V1.Description" String="The printer associated with this printer share." />
+        </NavigationProperty>
+        <NavigationProperty Name="pullPrintPrinter" Type="graph.pullPrintPrinter">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The pull print printer that is associated with this printer share." />
         </NavigationProperty>
       </EntityType>
       <EntityType Name="printJob" BaseType="graph.entity">
         <Property Name="acknowledgedDateTime" Type="Edm.DateTimeOffset">
-          <Annotation Term="Org.OData.Core.V1.Description" String="The dateTimeOffset when the job was acknowledged. Read-only." />
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the job was acknowledged. Read-only. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2024, is 2024-01-01T00:00:00Z." />
         </Property>
         <Property Name="configuration" Type="graph.printJobConfiguration" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="A group of settings that a printer should use to print a job." />
         </Property>
         <Property Name="createdBy" Type="graph.userIdentity" />
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" Nullable="false">
-          <Annotation Term="Org.OData.Core.V1.Description" String="The DateTimeOffset when the job was created. Read-only." />
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the job was created. Read-only. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2024, is 2024-01-01T00:00:00Z." />
         </Property>
         <Property Name="errorCode" Type="Edm.Int32">
           <Annotation Term="Org.OData.Core.V1.Description" String="The error code of the print job. Read-only." />
@@ -21220,6 +21276,9 @@
         </Property>
         <Property Name="redirectedTo" Type="Edm.String">
           <Annotation Term="Org.OData.Core.V1.Description" String="Contains the destination job URL, if the job has been redirected to another printer." />
+        </Property>
+        <Property Name="releasedDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the print job was released for printing. This property can be absent for jobs that aren't released. Read-only. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2024, is 2024-01-01T00:00:00Z." />
         </Property>
         <Property Name="status" Type="graph.printJobStatus" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="The status of the print job. Read-only." />
@@ -21758,6 +21817,25 @@
       <EntityType Name="publicKeyInfrastructureRoot" BaseType="graph.entity">
         <NavigationProperty Name="certificateBasedAuthConfigurations" Type="Collection(graph.certificateBasedAuthPki)" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="The collection of public key infrastructure instances for the certificate-based authentication feature for users." />
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="pullPrintPrinter" BaseType="graph.printerBase">
+        <Property Name="includeAllPrinters" Type="Edm.Boolean" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="Indicates whether every printer in the tenant is automatically a member of this pull print printer. When true, the printers collection doesn't need to be managed explicitly." />
+        </Property>
+        <Property Name="registeredDateTime" Type="Edm.DateTimeOffset" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the pull print printer was registered. Read-only. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2024, is 2024-01-01T00:00:00Z." />
+        </Property>
+        <NavigationProperty Name="printers" Type="Collection(graph.printer)">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The member printers at which print jobs sent to this pull print printer can be released. Use Add printer and Remove printer to manage explicit membership." />
+        </NavigationProperty>
+        <NavigationProperty Name="shares" Type="Collection(graph.printerShare)">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The printer shares that are associated with this pull print printer." />
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="pullPrintPrinterCreateOperation" BaseType="graph.printOperation">
+        <NavigationProperty Name="pullPrintPrinter" Type="graph.pullPrintPrinter">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The pull print printer that this operation creates." />
         </NavigationProperty>
       </EntityType>
       <EntityType Name="qrCode" BaseType="graph.entity">
@@ -23183,6 +23261,9 @@
             </Record>
           </Annotation>
           <Annotation Term="Org.OData.Core.V1.Description" String="The homeRealmDiscoveryPolicies assigned to this service principal. Supports $expand." />
+        </NavigationProperty>
+        <NavigationProperty Name="lifecycle" Type="microsoft.graph.identityGovernance.identityLifecycle" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The lifecycle policy state of the service principal. Read-only." />
         </NavigationProperty>
         <NavigationProperty Name="memberOf" Type="Collection(graph.directoryObject)">
           <Annotation Term="Org.OData.Validation.V1.DerivedTypeConstraint">
@@ -26277,6 +26358,9 @@
         <NavigationProperty Name="joinedTeams" Type="Collection(graph.team)" ContainsTarget="true" />
         <NavigationProperty Name="licenseDetails" Type="Collection(graph.licenseDetails)" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="A collection of this user's license details. Read-only." />
+        </NavigationProperty>
+        <NavigationProperty Name="lifecycle" Type="microsoft.graph.identityGovernance.userIdentityLifecycle" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The user's lifecycle policy state, including compliance and attestation information. Read-only." />
         </NavigationProperty>
         <NavigationProperty Name="mailFolders" Type="Collection(graph.mailFolder)" ContainsTarget="true">
           <Annotation Term="Org.OData.Capabilities.V1.NavigationRestrictions">
@@ -32158,6 +32242,7 @@
           <Annotation Term="Org.OData.Core.V1.Description" String="Represents the transfer methods in scope for the policy. The possible values are: none, deviceCodeFlow, authenticationTransfer, unknownFutureValue. Default value is none." />
         </Property>
       </ComplexType>
+      <ComplexType Name="authenticationInfo" Abstract="true" />
       <ComplexType Name="authenticationMethodFeatureConfiguration">
         <Property Name="excludeTarget" Type="graph.featureTarget">
           <Annotation Term="Org.OData.Core.V1.Description" String="A single entity that is excluded from this feature." />
@@ -33225,6 +33310,17 @@
       <ComplexType Name="clientCertificateAuthentication" BaseType="graph.apiAuthenticationConfigurationBase">
         <Property Name="certificateList" Type="Collection(graph.pkcs12CertificateInformation)">
           <Annotation Term="Org.OData.Core.V1.Description" String="The list of certificates uploaded for this API connector." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="clientCredentialAuthenticationInfo" BaseType="graph.authenticationInfo">
+        <Property Name="accessTokenUrl" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The URL endpoint used to obtain access tokens for authentication with the external system. Nullable." />
+        </Property>
+        <Property Name="clientId" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The client identifier used for authentication with the external system. Nullable." />
+        </Property>
+        <Property Name="secretName" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The name of the secret in Azure Key Vault that contains the client secret. Nullable." />
         </Property>
       </ComplexType>
       <ComplexType Name="cloudAppSecuritySessionControl" BaseType="graph.conditionalAccessSessionControl">
@@ -35459,6 +35555,26 @@
       <ComplexType Name="externalLink">
         <Property Name="href" Type="Edm.String">
           <Annotation Term="Org.OData.Core.V1.Description" String="The URL of the link." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="externalSapAcConnectionInfo" BaseType="graph.connectionInfo">
+        <Property Name="authenticationInfo" Type="graph.authenticationInfo" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The authentication configuration used to connect to the SAP AC system. Use a concrete derived type, such as clientCredentialAuthenticationInfo. Not nullable." />
+        </Property>
+        <Property Name="keyVaultName" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The name of the Azure Key Vault that stores the credentials used for authentication. Nullable." />
+        </Property>
+        <Property Name="resourceGroup" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The Azure resource group that contains the Key Vault. Nullable." />
+        </Property>
+        <Property Name="subscriptionId" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The Azure subscription ID that contains the Key Vault. Nullable." />
+        </Property>
+        <Property Name="systemId" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The identifier of the target SAP AC system. Nullable." />
+        </Property>
+        <Property Name="userIdentifier" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The user identifier used to connect to the SAP AC system. Nullable." />
         </Property>
       </ComplexType>
       <ComplexType Name="externalSponsors" BaseType="graph.subjectSet" />
@@ -38805,6 +38921,14 @@
           <Annotation Term="Org.OData.Core.V1.Description" String="The subdivision that the printer is located in. The elements should be in hierarchical order." />
         </Property>
         <Property Name="subunit" Type="Collection(Edm.String)" />
+      </ComplexType>
+      <ComplexType Name="printerProvidedReleaseSupport">
+        <Property Name="isPullPrintEnabled" Type="Edm.Boolean" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="Indicates whether the physical printer supports pull printing using printer-provided job release methods." />
+        </Property>
+        <Property Name="jobReleaseMethods" Type="graph.printJobReleaseMethods" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The release methods that the physical printer supports. This flagged enumeration allows multiple members to be selected simultaneously, and multiple methods are returned as a comma-separated string, such as badge,biometrics. The possible values are: none, unknown, badge, biometrics, usernamePassword, unknownFutureValue. The member none indicates that the printer doesn't support a device-provided release method, and unknown indicates that the method isn't known. unknownFutureValue is the sentinel for unrecognized future enumeration values." />
+        </Property>
       </ComplexType>
       <ComplexType Name="printerShareViewpoint">
         <Property Name="lastUsedDateTime" Type="Edm.DateTimeOffset">
@@ -47471,6 +47595,24 @@
         <Parameter Name="period" Type="Edm.String" Unicode="false" />
         <ReturnType Type="graph.report" />
       </Function>
+      <Function Name="memberSuggestions" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.pullPrintPrinter" />
+        <ReturnType Type="Collection(graph.printer)" />
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="pullPrintPrinter: memberSuggestions" />
+            <PropertyValue Property="LongDescription" String="Get a list of printer objects that are eligible candidates to become member printers of a pullPrintPrinter." />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Links">
+          <Collection>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/function" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/pullprintprinter-membersuggestions?view=graph-rest-1.0" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Function>
       <Function Name="occurrencesView" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.workHoursAndLocationsSetting" />
         <Parameter Name="startDateTime" Type="Edm.String" Nullable="false" Unicode="false" />
@@ -47622,6 +47764,24 @@
             <Record>
               <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/function" />
               <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/tenantgovernanceservices-relatedtenant-refreshstatus?view=graph-rest-1.0" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Function>
+      <Function Name="releaseWait" IsBound="true">
+        <Parameter Name="bindingParameter" Type="Collection(graph.printJob)" />
+        <ReturnType Type="Collection(graph.printJob)" />
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="printJob: releaseWait" />
+            <PropertyValue Property="LongDescription" String="Get the signed-in user's printJob objects that are held in the cloud for secure release and can be released at the specified physical printer. The results include eligible jobs submitted to pullPrintPrinter resources that the specified physical printer is a member of." />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Links">
+          <Collection>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/function" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/printjob-releasewait?view=graph-rest-1.0" />
             </Record>
           </Collection>
         </Annotation>
@@ -49932,7 +50092,7 @@
         <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
           <Record>
             <PropertyValue Property="Description" String="sensitivityLabel: computeRightsAndInheritance" />
-            <PropertyValue Property="LongDescription" String="Computes the rights and inheritance for sensitivity labels based on the input content and labels." />
+            <PropertyValue Property="LongDescription" String="Computes the rights and inheritance for sensitivity labels based on the input content and labels. Before calling this API, ensure that your organization meets the following requirements:" />
           </Record>
         </Annotation>
         <Annotation Term="Org.OData.Core.V1.Links">
@@ -52574,6 +52734,10 @@
         <Parameter Name="importedWindowsAutopilotDeviceIdentities" Type="Collection(graph.importedWindowsAutopilotDeviceIdentity)" />
         <ReturnType Type="Collection(graph.importedWindowsAutopilotDeviceIdentity)" />
       </Action>
+      <Action Name="importMime" IsBound="true" EntitySetPath="bindingParameter/messages">
+        <Parameter Name="bindingParameter" Type="graph.mailFolder" />
+        <ReturnType Type="graph.message" />
+      </Action>
       <Action Name="imPower" IsBound="true">
         <Parameter Name="bindparameter" Type="graph.workbookFunctions" />
         <Parameter Name="inumber" Type="graph.Json" />
@@ -54190,6 +54354,25 @@
           </Collection>
         </Annotation>
       </Action>
+      <Action Name="release" IsBound="true">
+        <Parameter Name="bindingParameter" Type="Collection(graph.printJob)" />
+        <Parameter Name="jobId" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="graph.printJob" />
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="printJob: release" />
+            <PropertyValue Property="LongDescription" String="Release a printJob held in the cloud for secure release to print it at the target printer." />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Links">
+          <Collection>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/action" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/printjob-release?view=graph-rest-1.0" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Action>
       <Action Name="remoteLock" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.managedDevice" />
       </Action>
@@ -54513,6 +54696,12 @@
             </Record>
           </Collection>
         </Annotation>
+      </Action>
+      <Action Name="reportMessage" IsBound="true" EntitySetPath="bindingParameter">
+        <Parameter Name="bindingParameter" Type="graph.message" />
+        <Parameter Name="ReportAction" Type="graph.reportAction" Nullable="false" />
+        <Parameter Name="IsMessageMoveRequested" Type="Edm.Boolean" />
+        <ReturnType Type="graph.message" />
       </Action>
       <Action Name="reprocess" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.accessPackageAssignment" />
@@ -54854,6 +55043,23 @@
             <Record>
               <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/action" />
               <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/printer-restorefactorydefaults?view=graph-rest-1.0" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Action>
+      <Action Name="restoreFactoryDefaults" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.pullPrintPrinter" />
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="pullPrintPrinter: restoreFactoryDefaults" />
+            <PropertyValue Property="LongDescription" String="Restore the default settings of a pullPrintPrinter to the values specified by the manufacturer." />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Links">
+          <Collection>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/action" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/pullprintprinter-restorefactorydefaults?view=graph-rest-1.0" />
             </Record>
           </Collection>
         </Annotation>
@@ -57166,7 +57372,7 @@
       </Action>
       <Term Name="changed" Type="Edm.Boolean" AppliesTo="microsoft.graph.driveItem" />
       <Term Name="channelCreationMode" Type="Edm.String" AppliesTo="microsoft.graph.channel" />
-      <Term Name="conflictBehavior" Type="Edm.String" AppliesTo="microsoft.graph.driveItem" />
+      <Term Name="conflictBehavior" Type="Edm.String" AppliesTo="microsoft.graph.restoreSessionBase" />
       <Term Name="downloadUrl" Type="Edm.String" AppliesTo="microsoft.graph.driveItem" />
       <Term Name="legacyName" Type="Edm.String" AppliesTo="microsoft.graph.identitySet" />
       <Term Name="licenseRequired" Type="Edm.String" AppliesTo="microsoft.graph.applicationTemplate)" />
@@ -57195,6 +57401,9 @@
       </Term>
       <Term Name="downloadUrl" Type="Edm.String" AppliesTo="microsoft.graph.driveItemVersion">
         <Annotation Term="Org.OData.Core.V1.LongDescription" String="A URL that can be used to download this version of the file's content. Authentication is not required with this URL. Read-only." />
+      </Term>
+      <Term Name="conflictBehavior" Type="Edm.String" AppliesTo="microsoft.graph.restoreSessionBase">
+        <Annotation Term="Org.OData.Core.V1.LongDescription" String="Optional. Specifies how to resolve same-name conflicts for every artifact in a granular SharePoint or OneDrive for Business restore session. The values are fail (default), replace, and rename. This annotation isn't a structural property and isn't supported for non-granular sessions. For a POST request example, see Create sharePointRestoreSession and Create oneDriveForBusinessRestoreSession." />
       </Term>
       <Term Name="teamCreationMode" Type="Edm.String" AppliesTo="microsoft.graph.team">
         <Annotation Term="Org.OData.Core.V1.LongDescription" String="Indicates that the team is in migration state and is currently being used for migration purposes. It accepts one value: migration. Note: In the future, Microsoft might require you or your customers to pay extra fees based on the amount of data imported." />
@@ -82786,6 +82995,10 @@
               <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/get" />
               <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/printoperation-get?view=graph-rest-1.0" />
             </Record>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/get" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/pullprintprintercreateoperation-get?view=graph-rest-1.0" />
+            </Record>
           </Collection>
         </Annotation>
       </Annotations>
@@ -82913,6 +83126,22 @@
           </Collection>
         </Annotation>
       </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/print/printers/pullPrintPrinters">
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="List pullPrintPrinters for printer" />
+            <PropertyValue Property="LongDescription" String="Get the pullPrintPrinter objects that a printer is a member of." />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Links">
+          <Collection>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/list" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/printer-list-pullprintprinters?view=graph-rest-1.0" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
       <Annotations Target="microsoft.graph.GraphService/print/printers/shares">
         <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
           <Record>
@@ -82972,6 +83201,88 @@
           <Record>
             <PropertyValue Property="Description" String="Delete printTaskTrigger" />
             <PropertyValue Property="LongDescription" String="Delete the task trigger of a printer to prevent related print events from triggering tasks on the specified printer." />
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/print/pullPrintPrinters">
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="List pullPrintPrinters" />
+            <PropertyValue Property="LongDescription" String="Get a list of the pullPrintPrinter objects and their properties in the tenant." />
+            <PropertyValue Property="ReadByKeyRestrictions">
+              <Record>
+                <PropertyValue Property="Description" String="Get pullPrintPrinter" />
+                <PropertyValue Property="LongDescription" String="Read the properties and relationships of a pullPrintPrinter object." />
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Links">
+          <Collection>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/list" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/print-list-pullprintprinters?view=graph-rest-1.0" />
+            </Record>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/create" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/print-post-pullprintprinters?view=graph-rest-1.0" />
+            </Record>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/delete" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/pullprintprinter-delete?view=graph-rest-1.0" />
+            </Record>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/get" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/pullprintprinter-get?view=graph-rest-1.0" />
+            </Record>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/update" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/pullprintprinter-update?view=graph-rest-1.0" />
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="Create pullPrintPrinter" />
+            <PropertyValue Property="LongDescription" String="Create a new pullPrintPrinter object asynchronously." />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="Delete pullPrintPrinter" />
+            <PropertyValue Property="LongDescription" String="Delete a pullPrintPrinter." />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="Update pullPrintPrinter" />
+            <PropertyValue Property="LongDescription" String="Update the properties of a pullPrintPrinter object." />
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/print/pullPrintPrinters/printers">
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="Remove printer" />
+            <PropertyValue Property="LongDescription" String="Remove a printer from the printers relationship of a pullPrintPrinter. This operation removes only the membership; it doesn't delete the printer or the pullPrintPrinter. To manage an explicit set of member printers, set the includeAllPrinters property of the pull print printer to false." />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Links">
+          <Collection>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/delete" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/pullprintprinter-delete-printers?view=graph-rest-1.0" />
+            </Record>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/create" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/pullprintprinter-post-printers?view=graph-rest-1.0" />
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="Add printer" />
+            <PropertyValue Property="LongDescription" String="Add an existing printer to the printers relationship of a pullPrintPrinter. To manage an explicit set of member printers, set the includeAllPrinters property of the pull print printer to false." />
           </Record>
         </Annotation>
       </Annotations>
@@ -83205,6 +83516,22 @@
             <PropertyValue Property="Description" String="Create printJob for a printerShare" />
             <PropertyValue Property="LongDescription" String="Create a new printJob for a printerShare.  Also creates a new printDocument associated with the printJob." />
           </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/print/shares/pullPrintPrinter">
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Description" String="Get pullPrintPrinter for printerShare" />
+            <PropertyValue Property="LongDescription" String="Get the pullPrintPrinter that is associated with a printerShare." />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Links">
+          <Collection>
+            <Record>
+              <PropertyValue Property="rel" String="https://graph.microsoft.com/rels/docs/list" />
+              <PropertyValue Property="href" String="https://learn.microsoft.com/graph/api/printershare-list-pullprintprinter?view=graph-rest-1.0" />
+            </Record>
+          </Collection>
         </Annotation>
       </Annotations>
       <Annotations Target="microsoft.graph.GraphService/print/taskDefinitions">
@@ -85609,7 +85936,7 @@
         <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
           <Record>
             <PropertyValue Property="Description" String="Get usageRightsIncluded" />
-            <PropertyValue Property="LongDescription" String="Get the usage rights granted to the calling user for a specific sensitivity label that has admin-defined permissions." />
+            <PropertyValue Property="LongDescription" String="Get the usage rights granted to the calling user for a specific sensitivity label that has admin-defined permissions. Before calling this API, ensure that your organization meets the following requirements:" />
           </Record>
         </Annotation>
         <Annotation Term="Org.OData.Core.V1.Links">
@@ -87333,7 +87660,7 @@
         <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
           <Record>
             <PropertyValue Property="Description" String="Create mailboxProtectionUnitsBulkAdditionJob" />
-            <PropertyValue Property="LongDescription" String="Create a mailboxProtectionUnitsBulkAdditionJob object associated with an exchangeProtectionPolicy. The initial status upon creation of the job is active. When all the mailboxes and directoryObjectIds are added into the corresponding Exchange protection policy, the status of job is completed." />
+            <PropertyValue Property="LongDescription" String="Create a mailboxProtectionUnitsBulkAdditionJob object associated with an exchangeProtectionPolicy. The initial status upon creation of the job is active. When all the mailboxes and directoryObjectIds are added into the corresponding Exchange protection policy, the status of job is completed. If any failures occur, the status of the job is completedWithErrors." />
           </Record>
         </Annotation>
       </Annotations>
@@ -87637,7 +87964,7 @@
         <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
           <Record>
             <PropertyValue Property="Description" String="Create driveProtectionUnitsBulkAdditionJob" />
-            <PropertyValue Property="LongDescription" String="Create a driveProtectionUnitsBulkAdditionJob object associated with a oneDriveForBusinessProtectionPolicy. The initial status upon creation of the job is active. When all the drives and directoryObjectIds are added into the corresponding OneDrive protection policy, the status of job is completed." />
+            <PropertyValue Property="LongDescription" String="Create a driveProtectionUnitsBulkAdditionJob object associated with a oneDriveForBusinessProtectionPolicy. The initial status upon creation of the job is active. When all the drives and directoryObjectIds are added into the corresponding OneDrive protection policy, the status of job is completed. If any failures occur, the status of the job eventually is completedWithErrors." />
           </Record>
         </Annotation>
         <Annotation Term="Org.OData.Core.V1.Links">
@@ -91870,6 +92197,18 @@
         <Member Name="failedUsers" Value="1" />
         <Member Name="unknownFutureValue" Value="2" />
       </EnumType>
+      <EnumType Name="agentBuilderPlatforms" IsFlags="true">
+        <Member Name="microsoftCopilotStudio" Value="1" />
+        <Member Name="foundry" Value="2" />
+        <Member Name="unknownFutureValue" Value="4" />
+      </EnumType>
+      <EnumType Name="complianceState">
+        <Member Name="compliant" Value="0" />
+        <Member Name="warning" Value="1" />
+        <Member Name="warningNotify" Value="2" />
+        <Member Name="nonCompliant" Value="3" />
+        <Member Name="unknownFutureValue" Value="5" />
+      </EnumType>
       <EnumType Name="customTaskExtensionOperationStatus">
         <Member Name="completed" Value="0" />
         <Member Name="failed" Value="1" />
@@ -91880,6 +92219,72 @@
         <Member Name="callback" Value="1" />
         <Member Name="response" Value="2" />
         <Member Name="unknownFutureValue" Value="3" />
+      </EnumType>
+      <EnumType Name="lifecyclePolicyComplianceStatus">
+        <Member Name="notEvaluated" Value="0" />
+        <Member Name="compliant" Value="1" />
+        <Member Name="nonCompliant" Value="2" />
+        <Member Name="unknownFutureValue" Value="3" />
+      </EnumType>
+      <EnumType Name="lifecyclePolicyEnforcementActionState">
+        <Member Name="none" Value="0" />
+        <Member Name="warningStateEnabled" Value="1" />
+        <Member Name="nonComplianceNotificationSent" Value="2" />
+        <Member Name="firstNotificationSent" Value="3" />
+        <Member Name="secondNotificationSent" Value="4" />
+        <Member Name="finalNotificationSent" Value="5" />
+        <Member Name="disabled" Value="6" />
+        <Member Name="deleted" Value="7" />
+        <Member Name="complianceRestored" Value="8" />
+        <Member Name="unknownFutureValue" Value="9" />
+      </EnumType>
+      <EnumType Name="lifecyclePolicyEnforcementStatus">
+        <Member Name="notRequired" Value="0" />
+        <Member Name="notStarted" Value="1" />
+        <Member Name="processing" Value="2" />
+        <Member Name="waiting" Value="3" />
+        <Member Name="actionDue" Value="4" />
+        <Member Name="complete" Value="5" />
+        <Member Name="unknown" Value="6" />
+        <Member Name="unknownFutureValue" Value="7" />
+      </EnumType>
+      <EnumType Name="lifecyclePolicyNextEnforcementAction">
+        <Member Name="nonComplianceNotification" Value="0" />
+        <Member Name="firstNotification" Value="1" />
+        <Member Name="secondNotification" Value="2" />
+        <Member Name="finalNotification" Value="3" />
+        <Member Name="disable" Value="4" />
+        <Member Name="disableNotification" Value="5" />
+        <Member Name="delete" Value="6" />
+        <Member Name="unknownFutureValue" Value="7" />
+      </EnumType>
+      <EnumType Name="lifecyclePolicyRelationship">
+        <Member Name="effective" Value="0" />
+        <Member Name="inScopeButIneffective" Value="1" />
+        <Member Name="pending" Value="2" />
+        <Member Name="unknownFutureValue" Value="3" />
+      </EnumType>
+      <EnumType Name="lifecyclePolicyScopeProcessingAttemptStatus">
+        <Member Name="notStarted" Value="0" />
+        <Member Name="evaluating" Value="1" />
+        <Member Name="processing" Value="2" />
+        <Member Name="completed" Value="3" />
+        <Member Name="failed" Value="4" />
+        <Member Name="timedOut" Value="5" />
+        <Member Name="invalidScope" Value="6" />
+        <Member Name="unknownFutureValue" Value="7" />
+      </EnumType>
+      <EnumType Name="lifecyclePolicyScopeProcessingStatus">
+        <Member Name="idle" Value="0" />
+        <Member Name="notStarted" Value="1" />
+        <Member Name="evaluating" Value="2" />
+        <Member Name="processing" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
+      </EnumType>
+      <EnumType Name="lifecyclePolicySource">
+        <Member Name="userCreated" Value="0" />
+        <Member Name="systemDefault" Value="1" />
+        <Member Name="unknownFutureValue" Value="2" />
       </EnumType>
       <EnumType Name="lifecycleTaskCategory" IsFlags="true">
         <Member Name="joiner" Value="1" />
@@ -91925,6 +92330,7 @@
       </EnumType>
       <EnumType Name="subjectType" IsFlags="true">
         <Member Name="user" Value="1" />
+        <Member Name="agentIdentity" Value="2" />
         <Member Name="unknownFutureValue" Value="8" />
         <Member Name="provisioningObject" Value="16" />
       </EnumType>
@@ -91955,6 +92361,28 @@
         <Member Name="unknownFutureValue" Value="2" />
         <Member Name="createdDateTime" Value="3" />
       </EnumType>
+      <EntityType Name="accessPackageAssignmentRequiredRule" BaseType="microsoft.graph.identityGovernance.lifecyclePolicyRule" />
+      <EntityType Name="agentIdentityLifecycle" BaseType="microsoft.graph.identityGovernance.identityLifecycle" />
+      <EntityType Name="agentIdentityLifecyclePolicy" BaseType="microsoft.graph.identityGovernance.lifecyclePolicy" />
+      <EntityType Name="attestationComplianceIssue" BaseType="microsoft.graph.identityGovernance.complianceIssue">
+        <Property Name="attestationBlockReasons" Type="Collection(Edm.String)" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The reasons that prevented the identity from being attested." />
+        </Property>
+      </EntityType>
+      <EntityType Name="complianceIssue" BaseType="graph.entity">
+        <Property Name="description" Type="Edm.String" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="A human-readable description of the compliance issue." />
+        </Property>
+        <Property Name="governingPolicyReferenceId" Type="Edm.String" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The identifier of the lifecycle policy that generated the compliance issue." />
+        </Property>
+        <Property Name="issueCode" Type="Edm.String" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="A code that identifies the type of compliance issue." />
+        </Property>
+        <Property Name="ruleType" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The type of rule that generated the compliance issue, so callers can identify which rule caused non-compliance." />
+        </Property>
+      </EntityType>
       <EntityType Name="customTaskExtension" BaseType="graph.customCalloutExtension">
         <Property Name="callbackConfiguration" Type="graph.customExtensionCallbackConfiguration">
           <Annotation Term="Org.OData.Core.V1.Description" String="The callback configuration for a custom task extension." />
@@ -91975,7 +92403,29 @@
           <Annotation Term="Org.OData.Core.V1.Description" String="The unique identifier of the Microsoft Entra user that modified the custom task extension last.Supports $filter(eq, ne) and $expand." />
         </NavigationProperty>
       </EntityType>
+      <EntityType Name="guestLifecyclePolicy" BaseType="microsoft.graph.identityGovernance.lifecyclePolicy" />
+      <EntityType Name="identityLifecycle" BaseType="graph.entity" Abstract="true">
+        <Property Name="lastAttestationDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the identity was last attested. This value can be null if the identity hasn't yet been attested." />
+        </Property>
+        <NavigationProperty Name="complianceIssues" Type="Collection(microsoft.graph.identityGovernance.complianceIssue)" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The collection of compliance issues that describe why the identity is currently non-compliant with its governing policy." />
+        </NavigationProperty>
+        <NavigationProperty Name="effectiveGoverningPolicy" Type="microsoft.graph.identityGovernance.lifecyclePolicy">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The highest-priority lifecycle policy that currently governs the identity. Supports $expand." />
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="inactivityRule" BaseType="microsoft.graph.identityGovernance.lifecyclePolicyRule">
+        <Property Name="lastActivityThresholdInDays" Type="Edm.Int32" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The maximum number of days an identity can remain inactive before it's flagged as non-compliant by the rule." />
+        </Property>
+      </EntityType>
       <EntityType Name="insights" BaseType="graph.entity" />
+      <EntityType Name="invitationRedemptionRule" BaseType="microsoft.graph.identityGovernance.lifecyclePolicyRule">
+        <Property Name="invitationRedemptionThresholdInDays" Type="Edm.Int32" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The number of days in which the guest user must redeem their invitation, from 1 through 30." />
+        </Property>
+      </EntityType>
       <EntityType Name="lifecycleManagementSettings" BaseType="graph.entity">
         <Property Name="emailSettings" Type="graph.emailSettings" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="Defines the settings for emails sent out from email-specific tasks within workflows. Accepts 2 parameterssenderDomain- Defines the domain of who is sending the email. useCompanyBranding- A Boolean value that defines if company branding is to be used with the email." />
@@ -91987,6 +92437,103 @@
           <Annotation Term="Org.OData.Core.V1.Description" String="The interval in hours at which all workflows running in the tenant should be scheduled for execution. This interval has a minimum value of 1 and a maximum value of 24. The default value is 3 hours." />
         </Property>
       </EntityType>
+      <EntityType Name="lifecyclePolicy" BaseType="graph.entity" Abstract="true">
+        <Property Name="createdDateTime" Type="Edm.DateTimeOffset" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the policy was created." />
+        </Property>
+        <Property Name="description" Type="Edm.String">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The description of the policy." />
+        </Property>
+        <Property Name="displayName" Type="Edm.String" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The display name of the policy." />
+        </Property>
+        <Property Name="enforcementAction" Type="microsoft.graph.identityGovernance.lifecyclePolicyEnforcementAction" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The action taken when an identity governed by the policy becomes non-compliant. This is a polymorphic type; the possible types are deleteOnlyEnforcementAction, disableOnlyEnforcementAction, and disableThenDeleteEnforcementAction." />
+        </Property>
+        <Property Name="gracePeriodInDays" Type="Edm.Int32">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The number of days after an identity becomes non-compliant before the enforcement action is applied." />
+        </Property>
+        <Property Name="isEnabled" Type="Edm.Boolean" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="Indicates whether the policy is enabled and actively evaluated." />
+        </Property>
+        <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the policy was last modified." />
+        </Property>
+        <Property Name="notificationSchedule" Type="microsoft.graph.identityGovernance.lifecyclePolicyNotificationSettings">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The notification settings for the policy, including the offsets, in days after non-compliance, at which notifications are sent." />
+        </Property>
+        <Property Name="policySource" Type="microsoft.graph.identityGovernance.lifecyclePolicySource" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="Indicates whether the policy is system-managed (a built-in default) or created by an administrator. The possible values are: userCreated, systemDefault, unknownFutureValue." />
+        </Property>
+        <Property Name="scope" Type="graph.subjectSet">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The set of subjects that the policy applies to. For example, use an allExcludingGroupsSubjectSet to exclude specific groups from evaluation." />
+        </Property>
+        <Property Name="versionNumber" Type="Edm.Int32" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The version number of the policy, which increments each time the policy is updated." />
+        </Property>
+        <NavigationProperty Name="createdBy" Type="graph.directoryObject">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The user or service principal that created the policy." />
+        </NavigationProperty>
+        <NavigationProperty Name="lastModifiedBy" Type="graph.directoryObject">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The user or service principal that last modified the policy." />
+        </NavigationProperty>
+        <NavigationProperty Name="report" Type="microsoft.graph.identityGovernance.lifecyclePolicyReport" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The latest processing report for the policy." />
+        </NavigationProperty>
+        <NavigationProperty Name="rules" Type="Collection(microsoft.graph.identityGovernance.lifecyclePolicyRule)" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The collection of inline compliance rules evaluated for the policy. Rules are combined with AND logic. A maximum of 10 rules are allowed per policy." />
+        </NavigationProperty>
+        <NavigationProperty Name="versions" Type="Collection(microsoft.graph.identityGovernance.lifecyclePolicy)" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The collection of previous versions of the policy." />
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="lifecyclePolicyPriorityConfiguration" BaseType="graph.entity">
+        <Property Name="orderedPolicyIds" Type="Collection(Edm.String)" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The identifiers of the lifecycle policies in evaluation priority order. The first policy in the collection has the highest priority. A maximum of 10 policies are allowed per subject type." />
+        </Property>
+        <Property Name="subjectType" Type="microsoft.graph.identityGovernance.subjectType" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The subject type that the lifecycle policies in this configuration apply to. The possible values are: user, agentIdentity, unknownFutureValue, provisioningObject. Use the Prefer: include-unknown-enum-members request header to get the provisioningObject value in this evolvable enum. Immutable." />
+        </Property>
+      </EntityType>
+      <EntityType Name="lifecyclePolicyReport" BaseType="graph.entity">
+        <Property Name="policyVersion" Type="Edm.Int32" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The version of the lifecycle policy represented by the report." />
+        </Property>
+        <Property Name="scopeProcessing" Type="microsoft.graph.identityGovernance.lifecyclePolicyScopeProcessing" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The current and latest scope-processing status for the policy." />
+        </Property>
+        <Property Name="subjectsInScopeCount" Type="Edm.Int32" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The number of subjects currently in scope for the policy." />
+        </Property>
+        <NavigationProperty Name="subjects" Type="Collection(microsoft.graph.identityGovernance.lifecyclePolicySubjectReport)" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The processing results for subjects included in the report." />
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="lifecyclePolicyRule" BaseType="graph.entity" Abstract="true">
+        <Property Name="gracePeriodInDays" Type="Edm.Int32">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The optional grace period, in days, that starts when the rule violation is first detected. The allowed range is 0 through 30. If omitted or set to null, the gracePeriodInDays value of the containing lifecycle policy applies. A value of 0 means no additional grace period. If multiple rules remain violated, the earliest rule grace-period expiry starts the policy action sequence; the policy-level grace period isn't added again." />
+        </Property>
+        <Property Name="isEnabled" Type="Edm.Boolean" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="Indicates whether the rule is enabled and evaluated as part of its policy." />
+        </Property>
+      </EntityType>
+      <EntityType Name="lifecyclePolicySubjectReport" BaseType="graph.entity">
+        <Property Name="compliance" Type="microsoft.graph.identityGovernance.lifecyclePolicySubjectCompliance" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The subject's compliance status and the date and time when it was evaluated." />
+        </Property>
+        <Property Name="effectivePolicy" Type="microsoft.graph.identityGovernance.lifecyclePolicyReference">
+          <Annotation Term="Org.OData.Core.V1.Description" String="A reference to the effective lifecycle policy for the subject." />
+        </Property>
+        <Property Name="enforcement" Type="microsoft.graph.identityGovernance.lifecyclePolicySubjectEnforcement" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The subject's enforcement status and action schedule." />
+        </Property>
+        <Property Name="relationship" Type="microsoft.graph.identityGovernance.lifecyclePolicyRelationship" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The relationship between this policy and the subject. The possible values are: effective, inScopeButIneffective, pending, unknownFutureValue." />
+        </Property>
+        <Property Name="subject" Type="microsoft.graph.identityGovernance.lifecyclePolicySubjectReference" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The subject represented by this result." />
+        </Property>
+      </EntityType>
       <EntityType Name="lifecycleWorkflowsContainer" BaseType="graph.entity">
         <NavigationProperty Name="customTaskExtensions" Type="Collection(microsoft.graph.identityGovernance.customTaskExtension)" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="The customTaskExtension instance." />
@@ -91996,6 +92543,12 @@
         </NavigationProperty>
         <NavigationProperty Name="insights" Type="microsoft.graph.identityGovernance.insights" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="The insight container holding workflow insight summaries for a tenant." />
+        </NavigationProperty>
+        <NavigationProperty Name="lifecyclePolicies" Type="Collection(microsoft.graph.identityGovernance.lifecyclePolicy)" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The lifecycle policies for guest users and agent identities." />
+        </NavigationProperty>
+        <NavigationProperty Name="lifecyclePolicyPriorityConfigurations" Type="Collection(microsoft.graph.identityGovernance.lifecyclePolicyPriorityConfiguration)" ContainsTarget="true">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The ordered lifecycle policy identifiers for each subject type." />
         </NavigationProperty>
         <NavigationProperty Name="settings" Type="microsoft.graph.identityGovernance.lifecycleManagementSettings" Nullable="false" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="The settings of the lifecycle workflows instance." />
@@ -92009,6 +92562,11 @@
         <NavigationProperty Name="workflowTemplates" Type="Collection(microsoft.graph.identityGovernance.workflowTemplate)" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="The workflow templates in the lifecycle workflow instance." />
         </NavigationProperty>
+      </EntityType>
+      <EntityType Name="periodicAttestationRule" BaseType="microsoft.graph.identityGovernance.lifecyclePolicyRule">
+        <Property Name="attestationIntervalInDays" Type="Edm.Int32" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The number of days within which an identity must be attested to remain compliant with the rule." />
+        </Property>
       </EntityType>
       <EntityType Name="run" BaseType="graph.entity">
         <Property Name="activatedOnScope" Type="microsoft.graph.identityGovernance.activationScope">
@@ -92060,6 +92618,11 @@
         <NavigationProperty Name="userProcessingResults" Type="Collection(microsoft.graph.identityGovernance.userProcessingResult)" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="The associated individual user execution." />
         </NavigationProperty>
+      </EntityType>
+      <EntityType Name="sponsorPresenceRule" BaseType="microsoft.graph.identityGovernance.lifecyclePolicyRule">
+        <Property Name="minimumSponsorCount" Type="Edm.Int32" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The minimum number of sponsors that an identity must have to remain compliant with the rule." />
+        </Property>
       </EntityType>
       <EntityType Name="subjectProcessingResult" BaseType="graph.entity">
         <Property Name="completedDateTime" Type="Edm.DateTimeOffset">
@@ -92217,6 +92780,11 @@
         <NavigationProperty Name="taskProcessingResults" Type="Collection(microsoft.graph.identityGovernance.taskProcessingResult)" ContainsTarget="true">
           <Annotation Term="Org.OData.Core.V1.Description" String="The related lifecycle workflow taskProcessingResults." />
         </NavigationProperty>
+      </EntityType>
+      <EntityType Name="userIdentityLifecycle" BaseType="microsoft.graph.identityGovernance.identityLifecycle">
+        <Property Name="complianceState" Type="microsoft.graph.identityGovernance.complianceState" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The user's current lifecycle-policy compliance state. The possible values are: compliant, warning, warningNotify, nonCompliant, unknownFutureValue." />
+        </Property>
       </EntityType>
       <EntityType Name="userProcessingResult" BaseType="graph.entity">
         <Property Name="completedDateTime" Type="Edm.DateTimeOffset">
@@ -92391,6 +92959,17 @@
         <NavigationProperty Name="users" Type="Collection(graph.user)" />
       </ComplexType>
       <ComplexType Name="activationScope" Abstract="true" />
+      <ComplexType Name="allExcludingAgentBuilderPlatformsSubjectSet" BaseType="graph.subjectSet">
+        <Property Name="excludedAgentBuilderPlatforms" Type="microsoft.graph.identityGovernance.agentBuilderPlatforms" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The agent builder platforms whose agent identities are excluded from the policy scope. This flagged enumeration allows multiple members to be selected simultaneously. The possible values are: microsoftCopilotStudio, foundry, unknownFutureValue." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="allExcludingGroupsSubjectSet" BaseType="graph.subjectSet">
+        <NavigationProperty Name="excludedGroups" Type="Collection(graph.group)" />
+      </ComplexType>
+      <ComplexType Name="allExcludingSpecificObjectsSubjectSet" BaseType="graph.subjectSet">
+        <NavigationProperty Name="excludedObjects" Type="Collection(graph.directoryObject)" />
+      </ComplexType>
       <ComplexType Name="attributeChangeTrigger" BaseType="microsoft.graph.identityGovernance.workflowExecutionTrigger">
         <Property Name="triggerAttributes" Type="Collection(microsoft.graph.identityGovernance.triggerAttribute)" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="The trigger attribute being changed that triggers the workflowexecutiontrigger of a workflow.)" />
@@ -92452,8 +93031,15 @@
           <Annotation Term="Org.OData.Core.V1.Description" String="The workflow subject that was processed by the custom task extension." />
         </Property>
       </ComplexType>
+      <ComplexType Name="deleteOnlyEnforcementAction" BaseType="microsoft.graph.identityGovernance.lifecyclePolicyEnforcementAction" />
       <ComplexType Name="directoryObjectWorkflowSubject" BaseType="microsoft.graph.identityGovernance.workflowSubject">
         <NavigationProperty Name="directoryObject" Type="graph.directoryObject" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="disableOnlyEnforcementAction" BaseType="microsoft.graph.identityGovernance.lifecyclePolicyEnforcementAction" />
+      <ComplexType Name="disableThenDeleteEnforcementAction" BaseType="microsoft.graph.identityGovernance.lifecyclePolicyEnforcementAction">
+        <Property Name="deletionGracePeriodInDays" Type="Edm.Int32" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The number of days to wait after disabling a non-compliant identity before deleting it." />
+        </Property>
       </ComplexType>
       <ComplexType Name="groupBasedSubjectSet" BaseType="graph.subjectSet">
         <NavigationProperty Name="groups" Type="Collection(graph.group)" />
@@ -92461,6 +93047,89 @@
       <ComplexType Name="guestSponsorTrigger" BaseType="microsoft.graph.identityGovernance.workflowExecutionTrigger">
         <Property Name="minimumRequiredSponsors" Type="Edm.Int32" Nullable="false" />
       </ComplexType>
+      <ComplexType Name="lifecyclePolicyAgentIdentitySubjectReference" BaseType="microsoft.graph.identityGovernance.lifecyclePolicySubjectReference" />
+      <ComplexType Name="lifecyclePolicyEnforcementAction" Abstract="true" />
+      <ComplexType Name="lifecyclePolicyNotificationSettings">
+        <Property Name="additionalFallbackRecipients" Type="Collection(Edm.String)">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The email addresses used when no targeted notification recipient has a valid email address. These addresses aren't copied on every notification or used alongside a valid targeted recipient." />
+        </Property>
+        <Property Name="offsetsAfterNonComplianceInDays" Type="Collection(Edm.Int32)">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The offsets, in days after an identity becomes non-compliant, at which notifications are sent." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="lifecyclePolicyReference">
+        <Property Name="id" Type="Edm.String" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The unique identifier of the referenced lifecycle policy." />
+        </Property>
+        <Property Name="version" Type="Edm.Int32" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The version of the referenced lifecycle policy." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="lifecyclePolicyScopeProcessing">
+        <Property Name="currentStartedDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the current scope-processing operation started." />
+        </Property>
+        <Property Name="currentStatus" Type="microsoft.graph.identityGovernance.lifecyclePolicyScopeProcessingStatus" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The current scope-processing status. The possible values are: idle, notStarted, evaluating, processing, unknownFutureValue." />
+        </Property>
+        <Property Name="lastSuccessfulProcessingDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when scope processing last completed successfully." />
+        </Property>
+        <Property Name="latestAttempt" Type="microsoft.graph.identityGovernance.lifecyclePolicyScopeProcessingAttempt">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The latest retained scope-processing attempt." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="lifecyclePolicyScopeProcessingAttempt">
+        <Property Name="completedDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the attempt completed." />
+        </Property>
+        <Property Name="error" Type="graph.publicError">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The error associated with an unsuccessful attempt." />
+        </Property>
+        <Property Name="startedDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the attempt started." />
+        </Property>
+        <Property Name="status" Type="microsoft.graph.identityGovernance.lifecyclePolicyScopeProcessingAttemptStatus" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The outcome or current state of the attempt. The possible values are: notStarted, evaluating, processing, completed, failed, timedOut, invalidScope, unknownFutureValue." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="lifecyclePolicySubjectCompliance">
+        <Property Name="evaluatedDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the subject's compliance was evaluated." />
+        </Property>
+        <Property Name="status" Type="microsoft.graph.identityGovernance.lifecyclePolicyComplianceStatus" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The subject's compliance status. The possible values are: notEvaluated, compliant, nonCompliant, unknownFutureValue." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="lifecyclePolicySubjectEnforcement">
+        <Property Name="isLocked" Type="Edm.Boolean" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="Indicates whether enforcement is locked." />
+        </Property>
+        <Property Name="isTerminal" Type="Edm.Boolean" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="Indicates whether enforcement reached a terminal state." />
+        </Property>
+        <Property Name="lastAction" Type="microsoft.graph.identityGovernance.lifecyclePolicyEnforcementActionState" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The last completed enforcement action. The possible values are: none, warningStateEnabled, nonComplianceNotificationSent, firstNotificationSent, secondNotificationSent, finalNotificationSent, disabled, deleted, complianceRestored, unknownFutureValue." />
+        </Property>
+        <Property Name="lastActionDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the last enforcement action completed." />
+        </Property>
+        <Property Name="nextAction" Type="microsoft.graph.identityGovernance.lifecyclePolicyNextEnforcementAction">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The next enforcement action. The possible values are: nonComplianceNotification, firstNotification, secondNotification, finalNotification, disable, disableNotification, delete, unknownFutureValue." />
+        </Property>
+        <Property Name="nextActionDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the next enforcement action is scheduled." />
+        </Property>
+        <Property Name="status" Type="microsoft.graph.identityGovernance.lifecyclePolicyEnforcementStatus" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The current enforcement status. The possible values are: notRequired, notStarted, processing, waiting, actionDue, complete, unknown, unknownFutureValue." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="lifecyclePolicySubjectReference" Abstract="true">
+        <Property Name="id" Type="Edm.String" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The unique identifier of the subject." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="lifecyclePolicyUserSubjectReference" BaseType="microsoft.graph.identityGovernance.lifecyclePolicySubjectReference" />
       <ComplexType Name="membershipChangeTrigger" BaseType="microsoft.graph.identityGovernance.workflowExecutionTrigger">
         <Property Name="changeType" Type="microsoft.graph.identityGovernance.membershipChangeType" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="Defines what change that happens to the workflow group to trigger the workflowExecutionTrigger. The possible values are: add, remove, unknownFutureValue." />
@@ -92568,6 +93237,14 @@
         <Property Name="totalUsers" Type="Edm.Int32" Nullable="false">
           <Annotation Term="Org.OData.Core.V1.Description" String="The total number of users processed by a workflow." />
         </Property>
+      </ComplexType>
+      <ComplexType Name="selectedAgentBuilderPlatformsSubjectSet" BaseType="graph.subjectSet">
+        <Property Name="includedAgentBuilderPlatforms" Type="microsoft.graph.identityGovernance.agentBuilderPlatforms" Nullable="false">
+          <Annotation Term="Org.OData.Core.V1.Description" String="The agent builder platforms whose agent identities are included in the policy scope. This flags enumeration supports combining values in a comma-separated string. An agent is included when its builder platform matches any selected value. The possible values are: microsoftCopilotStudio, foundry, unknownFutureValue. You must specify at least one supported value. The unknownFutureValue value is reserved for future use and isn't supported in create or update requests." />
+        </Property>
+      </ComplexType>
+      <ComplexType Name="selectedObjectsSubjectSet" BaseType="graph.subjectSet">
+        <NavigationProperty Name="inScopeObjects" Type="Collection(graph.directoryObject)" />
       </ComplexType>
       <ComplexType Name="subjectSummary">
         <Property Name="failedSubjects" Type="Edm.Int32" Nullable="false">
@@ -92947,6 +93624,18 @@
           </Collection>
         </Annotation>
       </Action>
+      <Action Name="addSelfAsSponsor" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.user" />
+      </Action>
+      <Action Name="attest" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.agentIdentity" />
+      </Action>
+      <Action Name="attest" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.servicePrincipal" />
+      </Action>
+      <Action Name="attest" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.user" />
+      </Action>
       <Action Name="cancelProcessing" IsBound="true">
         <Parameter Name="bindingParameter" Type="microsoft.graph.identityGovernance.workflow" />
         <Parameter Name="scope" Type="microsoft.graph.identityGovernance.cancelScope" />
@@ -93037,6 +93726,13 @@
             </Record>
           </Collection>
         </Annotation>
+      </Action>
+      <Action Name="removeSelfAsSponsor" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.user" />
+      </Action>
+      <Action Name="restore" IsBound="true" EntitySetPath="bindingParameter">
+        <Parameter Name="bindingParameter" Type="microsoft.graph.identityGovernance.lifecyclePolicy" />
+        <ReturnType Type="microsoft.graph.identityGovernance.lifecyclePolicy" />
       </Action>
       <Action Name="restore" IsBound="true" EntitySetPath="bindingParameter">
         <Parameter Name="bindingParameter" Type="microsoft.graph.identityGovernance.workflow" />
@@ -95385,6 +96081,7 @@
         <Annotation Term="Org.OData.Core.V1.Description" String="Allow the user to determine the action to take with the detected threat." />
       </Annotations>
       <Annotations Target="microsoft.graph.delegatedAdminServiceProviderConstraints" />
+      <Annotations Target="microsoft.graph.deletedItemContainer/lifecyclePolicies" />
       <Annotations Target="microsoft.graph.deletedItemContainer/workflows" />
       <Annotations Target="microsoft.graph.deleteUserFromSharedAppleDevice(microsoft.graph.managedDevice, Edm.String)">
         <Annotation Term="Org.OData.Core.V1.Description" String="Delete user from shared Apple device" />
@@ -98199,8 +98896,31 @@
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
       </Annotations>
       <Annotations Target="microsoft.graph.identityContainer/conditionalAccess" />
+      <Annotations Target="microsoft.graph.identityGovernance.allExcludingAgentBuilderPlatformsSubjectSet">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Defines the scope as all agent identities except those created by the specified builder platforms. Agent identity lifecycle policies only; using this scope on another policy type returns HTTP 400." />
+      </Annotations>
       <Annotations Target="microsoft.graph.identityGovernance.customTaskExtension" />
+      <Annotations Target="microsoft.graph.identityGovernance.identityLifecycle/complianceIssues" />
+      <Annotations Target="microsoft.graph.identityGovernance.identityLifecycle/effectiveGoverningPolicy" />
+      <Annotations Target="microsoft.graph.identityGovernance.invitationRedemptionRule">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Requires a pending guest invitation to be redeemed within a threshold period. Guest lifecycle policies only; adding this rule to a non-guest lifecycle policy returns HTTP 400." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.identityGovernance.lifecyclePolicy" />
+      <Annotations Target="microsoft.graph.identityGovernance.lifecyclePolicy/policySource">
+        <Annotation Term="Org.OData.Core.V1.Immutable" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.identityGovernance.lifecyclePolicy/report" />
+      <Annotations Target="microsoft.graph.identityGovernance.lifecyclePolicy/rules" />
+      <Annotations Target="microsoft.graph.identityGovernance.lifecyclePolicy/versions" />
+      <Annotations Target="microsoft.graph.identityGovernance.lifecyclePolicyPriorityConfiguration/subjectType">
+        <Annotation Term="Org.OData.Core.V1.Immutable" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.identityGovernance.lifecyclePolicyReport" />
+      <Annotations Target="microsoft.graph.identityGovernance.lifecyclePolicyReport/subjects" />
+      <Annotations Target="microsoft.graph.identityGovernance.lifecyclePolicySubjectReport" />
       <Annotations Target="microsoft.graph.identityGovernance.lifecycleWorkflowsContainer/deletedItems" />
+      <Annotations Target="microsoft.graph.identityGovernance.lifecycleWorkflowsContainer/lifecyclePolicies" />
+      <Annotations Target="microsoft.graph.identityGovernance.lifecycleWorkflowsContainer/lifecyclePolicyPriorityConfigurations" />
       <Annotations Target="microsoft.graph.identityGovernance.lifecycleWorkflowsContainer/settings" />
       <Annotations Target="microsoft.graph.identityGovernance.lifecycleWorkflowsContainer/taskDefinitions" />
       <Annotations Target="microsoft.graph.identityGovernance.lifecycleWorkflowsContainer/workflowTemplates" />
@@ -98208,6 +98928,9 @@
       <Annotations Target="microsoft.graph.identityGovernance.run/subjectProcessingResults" />
       <Annotations Target="microsoft.graph.identityGovernance.run/taskProcessingResults" />
       <Annotations Target="microsoft.graph.identityGovernance.run/userProcessingResults" />
+      <Annotations Target="microsoft.graph.identityGovernance.selectedAgentBuilderPlatformsSubjectSet">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Defines the scope as only agent identities created by any of the selected builder platforms. It is valid only for agent identity lifecycle policies; using it on another policy type returns HTTP 400." />
+      </Annotations>
       <Annotations Target="microsoft.graph.identityGovernance.subjectProcessingResult" />
       <Annotations Target="microsoft.graph.identityGovernance.subjectProcessingResult/taskProcessingResults" />
       <Annotations Target="microsoft.graph.identityGovernance.task" />
