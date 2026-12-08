@@ -3552,6 +3552,11 @@
         <Member Name="uninstallFailed" Value="4" />
         <Member Name="unknown" Value="5" />
       </EnumType>
+      <EnumType Name="instanceMode">
+        <Member Name="multiInstance" Value="0" />
+        <Member Name="singleInstance" Value="1" />
+        <Member Name="unknownFutureValue" Value="2" />
+      </EnumType>
       <EnumType Name="intendedPurpose">
         <Member Name="unassigned" Value="1" />
         <Member Name="smimeEncryption" Value="2" />
@@ -5337,6 +5342,13 @@
         <Member Name="everyone" Value="0" />
         <Member Name="authorAndModerators" Value="1" />
         <Member Name="unknownFutureValue" Value="2" />
+      </EnumType>
+      <EnumType Name="reportAction">
+        <Member Name="unknown" Value="0" />
+        <Member Name="junk" Value="1" />
+        <Member Name="notJunk" Value="2" />
+        <Member Name="phish" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
       </EnumType>
       <EnumType Name="requiredLicenses">
         <Member Name="notApplicable" Value="0" />
@@ -14640,6 +14652,7 @@
       <EntityType Name="agentIdentity" BaseType="graph.servicePrincipal" OpenType="true">
         <Property Name="agentIdentityBlueprintId" Type="Edm.String" Nullable="false" />
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="instanceMode" Type="graph.instanceMode" Nullable="false" />
         <Property Name="lifecyclePolicyComplianceState" Type="graph.lifecyclePolicyComplianceState" />
         <Property Name="lifecyclePolicyComplianceStateLastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="lifecyclePolicyComplianceStateReason" Type="Edm.String" />
@@ -15856,6 +15869,7 @@
         <Property Name="isDeviceOnlyAuthSupported" Type="Edm.Boolean" />
         <Property Name="isDisabled" Type="Edm.Boolean" />
         <Property Name="isFallbackPublicClient" Type="Edm.Boolean" />
+        <Property Name="isSingleInstance" Type="Edm.Boolean" Nullable="false" />
         <Property Name="keyCredentials" Type="Collection(graph.keyCredential)" Nullable="false" />
         <Property Name="logo" Type="Edm.Stream" Nullable="false" />
         <Property Name="managerApplications" Type="Collection(Edm.Guid)" Nullable="false" />
@@ -18496,6 +18510,9 @@
       </EntityType>
       <EntityType Name="directoryRoleAccessReviewPolicy" BaseType="graph.entity">
         <Property Name="settings" Type="graph.accessReviewScheduleSettings" />
+      </EntityType>
+      <EntityType Name="directoryRoleManagementDeletedItemContainer" BaseType="graph.entity">
+        <NavigationProperty Name="roleDefinitions" Type="Collection(graph.unifiedRoleDefinition)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="directoryRoleTemplate" BaseType="graph.directoryObject" OpenType="true">
         <Property Name="description" Type="Edm.String" />
@@ -21890,6 +21907,9 @@
       <EntityType Name="passwordAuthenticationMethod" BaseType="graph.authenticationMethod">
         <Property Name="password" Type="Edm.String" />
       </EntityType>
+      <EntityType Name="passwordAuthenticationMethodConfiguration" BaseType="graph.authenticationMethodConfiguration">
+        <Property Name="allowPasswordChangeAfterSecureSignIn" Type="Edm.Boolean" Nullable="false" />
+      </EntityType>
       <EntityType Name="passwordlessMicrosoftAuthenticatorAuthenticationMethod" BaseType="graph.authenticationMethod">
         <Property Name="creationDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="displayName" Type="Edm.String" />
@@ -22436,6 +22456,7 @@
         <NavigationProperty Name="agentGroups" Type="Collection(graph.onPremisesAgentGroup)" />
       </EntityType>
       <EntityType Name="rbacApplication" BaseType="graph.entity">
+        <NavigationProperty Name="deletedItems" Type="graph.directoryRoleManagementDeletedItemContainer" ContainsTarget="true" />
         <NavigationProperty Name="resourceNamespaces" Type="Collection(graph.unifiedRbacResourceNamespace)" ContainsTarget="true" />
         <NavigationProperty Name="roleAssignmentApprovals" Type="Collection(graph.approval)" ContainsTarget="true" />
         <NavigationProperty Name="roleAssignments" Type="Collection(graph.unifiedRoleAssignment)" ContainsTarget="true" />
@@ -29416,6 +29437,12 @@
         <Parameter Name="replyMessage" Type="graph.chatMessage" />
         <ReturnType Type="graph.chatMessage" />
       </Action>
+      <Action Name="reportMessage" EntitySetPath="bindingParameter" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.message" />
+        <Parameter Name="ReportAction" Type="graph.reportAction" Nullable="false" />
+        <Parameter Name="IsMessageMoveRequested" Type="Edm.Boolean" />
+        <ReturnType Type="graph.message" />
+      </Action>
       <Action Name="reprocess" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.accessPackageAssignment" />
       </Action>
@@ -29508,6 +29535,10 @@
       <Action Name="restore" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.namedLocation" Nullable="false" />
         <ReturnType Type="graph.namedLocation" />
+      </Action>
+      <Action Name="restore" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.unifiedRoleDefinition" Nullable="false" />
+        <ReturnType Type="graph.unifiedRoleDefinition" />
       </Action>
       <Action Name="restoreManagedHomeScreen" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.managedDevice" />
@@ -33164,6 +33195,9 @@
             <PropertyValue Property="Updatable" Bool="false" />
           </Record>
         </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentIdentity/instanceMode">
+        <Annotation Term="Org.OData.Core.V1.Immutable" Bool="true" />
       </Annotations>
       <Annotations Target="microsoft.graph.agentIdentity/managerApplications">
         <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
@@ -37856,6 +37890,9 @@
             <PropertyValue Property="Upsertable" Bool="true" />
           </Record>
         </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.application/isSingleInstance">
+        <Annotation Term="Org.OData.Core.V1.Immutable" Bool="true" />
       </Annotations>
       <Annotations Target="microsoft.graph.applicationGuardBlockClipboardSharingType">
         <Annotation Term="Org.OData.Core.V1.Description" String="Possible values for applicationGuardBlockClipboardSharingType" />
@@ -48931,6 +48968,9 @@
           </Record>
         </Annotation>
         <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="false" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.directoryRoleManagementDeletedItemContainer/roleDefinitions">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Collection of soft-deleted directory role definitions that can be restored or permanently deleted." />
       </Annotations>
       <Annotations Target="microsoft.graph.directoryRoleTemplate">
         <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="false" />
@@ -63638,6 +63678,9 @@
       </Annotations>
       <Annotations Target="microsoft.graph.ratingUnitedStatesTelevisionType/parentalGuidance">
         <Annotation Term="Org.OData.Core.V1.Description" String="TV-PG, parental guidance" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.rbacApplication/deletedItems">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Container for soft-deleted directory role management resources." />
       </Annotations>
       <Annotations Target="microsoft.graph.rebootNow(microsoft.graph.managedDevice)">
         <Annotation Term="Org.OData.Core.V1.Description" String="Reboot device" />
