@@ -1222,6 +1222,7 @@
         <Member Name="itemMajorVersionLimit" Value="4" />
         <Member Name="maxStoragePerContainerInBytes" Value="5" />
         <Member Name="unknownFutureValue" Value="6" />
+        <Member Name="isOfficeRestricted" Value="7" />
       </EnumType>
       <EnumType Name="filterMode">
         <Member Name="include" Value="0" />
@@ -4596,6 +4597,7 @@
       </ComplexType>
       <ComplexType Name="fileStorageContainerCustomPropertyDictionary" BaseType="graph.Dictionary" OpenType="true" />
       <ComplexType Name="fileStorageContainerCustomPropertyValue">
+        <Property Name="isPatternToken" Type="Edm.Boolean" />
         <Property Name="isSearchable" Type="Edm.Boolean" />
         <Property Name="value" Type="Edm.String" Nullable="false" />
       </ComplexType>
@@ -4607,6 +4609,7 @@
       <ComplexType Name="fileStorageContainerTypeRegistrationSettings">
         <Property Name="isDiscoverabilityEnabled" Type="Edm.Boolean" />
         <Property Name="isItemVersioningEnabled" Type="Edm.Boolean" />
+        <Property Name="isOfficeRestricted" Type="Edm.Boolean" Nullable="false" />
         <Property Name="isSearchEnabled" Type="Edm.Boolean" />
         <Property Name="isSharingRestricted" Type="Edm.Boolean" />
         <Property Name="itemMajorVersionLimit" Type="Edm.Int64" />
@@ -4618,6 +4621,7 @@
         <Property Name="consumingTenantOverridables" Type="graph.fileStorageContainerTypeSettingsOverride" />
         <Property Name="isDiscoverabilityEnabled" Type="Edm.Boolean" />
         <Property Name="isItemVersioningEnabled" Type="Edm.Boolean" />
+        <Property Name="isOfficeRestricted" Type="Edm.Boolean" Nullable="false" />
         <Property Name="isSearchEnabled" Type="Edm.Boolean" />
         <Property Name="isSharingRestricted" Type="Edm.Boolean" />
         <Property Name="itemMajorVersionLimit" Type="Edm.Int64" />
@@ -8776,6 +8780,9 @@
           </Collection>
         </Annotation>
       </EntityType>
+      <EntityType Name="directoryRoleManagementDeletedItemContainer" BaseType="graph.entity">
+        <NavigationProperty Name="roleDefinitions" Type="Collection(graph.unifiedRoleDefinition)" ContainsTarget="true" />
+      </EntityType>
       <EntityType Name="directoryRoleTemplate" BaseType="graph.directoryObject" OpenType="true">
         <Property Name="description" Type="Edm.String" />
         <Property Name="displayName" Type="Edm.String" />
@@ -9637,6 +9644,7 @@
         <NavigationProperty Name="drive" Type="graph.drive" ContainsTarget="true" />
         <NavigationProperty Name="items" Type="Collection(graph.listItem)" ContainsTarget="true" />
         <NavigationProperty Name="operations" Type="Collection(graph.richLongRunningOperation)" ContainsTarget="true" />
+        <NavigationProperty Name="permissions" Type="Collection(graph.permission)" ContainsTarget="true" />
         <NavigationProperty Name="subscriptions" Type="Collection(graph.subscription)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="listItem" BaseType="graph.baseItem">
@@ -9647,6 +9655,7 @@
         <NavigationProperty Name="documentSetVersions" Type="Collection(graph.documentSetVersion)" ContainsTarget="true" />
         <NavigationProperty Name="driveItem" Type="graph.driveItem" ContainsTarget="true" />
         <NavigationProperty Name="fields" Type="graph.fieldValueSet" ContainsTarget="true" />
+        <NavigationProperty Name="permissions" Type="Collection(graph.permission)" ContainsTarget="true" />
         <NavigationProperty Name="versions" Type="Collection(graph.listItemVersion)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="listItemVersion" BaseType="graph.baseItemVersion">
@@ -10696,6 +10705,7 @@
         <Property Name="updatedDateTime" Type="Edm.DateTimeOffset" />
       </EntityType>
       <EntityType Name="rbacApplication" BaseType="graph.entity">
+        <NavigationProperty Name="deletedItems" Type="graph.directoryRoleManagementDeletedItemContainer" ContainsTarget="true" />
         <NavigationProperty Name="resourceNamespaces" Type="Collection(graph.unifiedRbacResourceNamespace)" ContainsTarget="true" />
         <NavigationProperty Name="roleAssignments" Type="Collection(graph.unifiedRoleAssignment)" ContainsTarget="true" />
         <NavigationProperty Name="roleAssignmentScheduleInstances" Type="Collection(graph.unifiedRoleAssignmentScheduleInstance)" ContainsTarget="true" />
@@ -11757,6 +11767,7 @@
         <NavigationProperty Name="presence" Type="graph.presence" ContainsTarget="true" />
         <NavigationProperty Name="registeredDevices" Type="Collection(graph.directoryObject)" />
         <NavigationProperty Name="scopedRoleMemberOf" Type="Collection(graph.scopedRoleMembership)" ContainsTarget="true" />
+        <NavigationProperty Name="settings" Type="graph.userSettings" ContainsTarget="true" />
         <NavigationProperty Name="sponsors" Type="Collection(graph.directoryObject)" />
         <NavigationProperty Name="teamwork" Type="graph.userTeamwork" ContainsTarget="true" />
         <NavigationProperty Name="transitiveMemberOf" Type="Collection(graph.directoryObject)" />
@@ -14239,6 +14250,10 @@
         <Parameter Name="bindingParameter" Type="graph.fileStorageContainer" />
         <ReturnType Type="graph.fileStorageContainer" />
       </Action>
+      <Action Name="restore" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.unifiedRoleDefinition" Nullable="false" />
+        <ReturnType Type="graph.unifiedRoleDefinition" />
+      </Action>
       <Action Name="restoreVersion" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.driveItemVersion" />
       </Action>
@@ -14266,6 +14281,11 @@
         <Parameter Name="sessionId" Type="Edm.String" Unicode="false" />
         <Parameter Name="filter" Type="Edm.String" Unicode="false" />
         <ReturnType Type="Edm.Stream" />
+      </Action>
+      <Action Name="revokeGrants" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.permission" />
+        <Parameter Name="grantees" Type="Collection(graph.driveRecipient)" />
+        <ReturnType Type="graph.permission" />
       </Action>
       <Action Name="revokeSignInSessions" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.user" Nullable="false" />
@@ -19021,6 +19041,9 @@
           </Record>
         </Annotation>
         <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="false" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.directoryRoleManagementDeletedItemContainer/roleDefinitions">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Collection of soft-deleted directory role definitions that can be restored or permanently deleted." />
       </Annotations>
       <Annotations Target="microsoft.graph.directoryRoleTemplate">
         <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="false" />
@@ -23890,6 +23913,9 @@
       </Annotations>
       <Annotations Target="microsoft.graph.ratingUnitedStatesTelevisionType/parentalGuidance">
         <Annotation Term="Org.OData.Core.V1.Description" String="TV-PG, parental guidance" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.rbacApplication/deletedItems">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Container for soft-deleted directory role management resources." />
       </Annotations>
       <Annotations Target="microsoft.graph.rebootNow(microsoft.graph.managedDevice)">
         <Annotation Term="Org.OData.Core.V1.Description" String="Reboot device" />

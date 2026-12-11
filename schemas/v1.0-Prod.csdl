@@ -2,6 +2,14 @@
 <edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
   <edmx:DataServices>
     <Schema Namespace="microsoft.graph" Alias="graph" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EnumType Name="a2aAuthorizationType">
+        <Member Name="none" Value="0" />
+        <Member Name="oAuthPluginVault" Value="1" />
+        <Member Name="apiKeyPluginVault" Value="2" />
+        <Member Name="dynamicClientRegistration" Value="3" />
+        <Member Name="connectionVault" Value="4" />
+        <Member Name="unknownFutureValue" Value="5" />
+      </EnumType>
       <EnumType Name="accessEntityType">
         <Member Name="user" Value="0" />
         <Member Name="group" Value="1" />
@@ -950,6 +958,7 @@
         <Member Name="private" Value="1" />
         <Member Name="unknownFutureValue" Value="2" />
         <Member Name="shared" Value="3" />
+        <Member Name="unTyped" Value="4" />
       </EnumType>
       <EnumType Name="chatMessageActions" IsFlags="true">
         <Member Name="reactionAdded" Value="1" />
@@ -6532,6 +6541,10 @@
         <Member Name="unknownFutureValue" Value="2" />
         <Member Name="issuerSubjectAndPolicyOID" Value="3" />
       </EnumType>
+      <ComplexType Name="a2aAuthorization">
+        <Property Name="referenceId" Type="Edm.String" />
+        <Property Name="type" Type="graph.a2aAuthorizationType" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="aadUserConversationMemberResult" BaseType="graph.actionResultPart">
         <Property Name="userId" Type="Edm.String" />
       </ComplexType>
@@ -8159,6 +8172,7 @@
         <Property Name="additionalMetadata" Type="graph.Json" />
         <Property Name="assignees" Type="Collection(graph.copilotPackageRequestPrincipal)" Nullable="false" />
         <Property Name="identifier" Type="Edm.String" />
+        <Property Name="packageVersion" Type="Edm.String" />
         <Property Name="requestedBy" Type="graph.emailAddress" />
         <Property Name="requestedDateTime" Type="Edm.DateTimeOffset" />
       </ComplexType>
@@ -12948,6 +12962,22 @@
         <Property Name="managerApplications" Type="Collection(Edm.Guid)" Nullable="false" />
         <NavigationProperty Name="sponsors" Type="Collection(graph.directoryObject)" />
       </EntityType>
+      <EntityType Name="agentRegistration" BaseType="graph.entity">
+        <Property Name="a2aAuthorization" Type="graph.a2aAuthorization" />
+        <Property Name="agentCard" Type="graph.Json" />
+        <Property Name="agentIdentityBlueprintId" Type="Edm.String" />
+        <Property Name="agentIdentityId" Type="Edm.String" />
+        <Property Name="createdBy" Type="Edm.String" Nullable="false" />
+        <Property Name="description" Type="Edm.String" />
+        <Property Name="displayName" Type="Edm.String" Nullable="false" />
+        <Property Name="lastPublishedBy" Type="Edm.String" />
+        <Property Name="managedByAppId" Type="Edm.String" />
+        <Property Name="originatingStore" Type="Edm.String" />
+        <Property Name="ownerIds" Type="Collection(Edm.String)" Nullable="false" />
+        <Property Name="sourceAgentId" Type="Edm.String" />
+        <Property Name="sourceCreatedDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
+        <Property Name="sourceLastModifiedDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
+      </EntityType>
       <EntityType Name="agentUser" BaseType="graph.user" OpenType="true">
         <Property Name="managerApplications" Type="Collection(Edm.Guid)" Nullable="false" />
       </EntityType>
@@ -14620,6 +14650,7 @@
       <EntityType Name="copilotReportRoot" BaseType="graph.entity" />
       <EntityType Name="copilotRoot">
         <NavigationProperty Name="admin" Type="graph.copilotAdmin" ContainsTarget="true" />
+        <NavigationProperty Name="agentRegistrations" Type="Collection(graph.agentRegistration)" ContainsTarget="true" />
         <NavigationProperty Name="interactionHistory" Type="graph.aiInteractionHistory" ContainsTarget="true" />
         <NavigationProperty Name="reports" Type="graph.copilotReportRoot" ContainsTarget="true" />
         <NavigationProperty Name="users" Type="Collection(graph.aiUser)" ContainsTarget="true" />
@@ -16278,6 +16309,7 @@
         <Property Name="isSubscribedByMail" Type="Edm.Boolean" />
         <Property Name="licenseProcessingState" Type="graph.licenseProcessingState" />
         <Property Name="mail" Type="Edm.String" />
+        <Property Name="mailboxId" Type="Edm.String" />
         <Property Name="mailEnabled" Type="Edm.Boolean" />
         <Property Name="mailNickname" Type="Edm.String" />
         <Property Name="membershipRule" Type="Edm.String" />
@@ -22171,6 +22203,14 @@
         <Parameter Name="values" Type="graph.Json" />
       </Action>
       <Action Name="approve" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.copilotPackage" Nullable="false" />
+        <Parameter Name="requestId" Type="Edm.String" Nullable="false" Unicode="false" />
+        <Parameter Name="packageVersion" Type="Edm.String" Nullable="false" Unicode="false" />
+        <Parameter Name="reviewerComment" Type="Edm.String" Unicode="false">
+          <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
+        </Parameter>
+      </Action>
+      <Action Name="approve" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.scheduleChangeRequest" />
         <Parameter Name="message" Type="Edm.String" Unicode="false" />
       </Action>
@@ -22490,6 +22530,7 @@
         <Parameter Name="browseResourceType" Type="graph.browsableResourceType" />
         <Parameter Name="filter" Type="Edm.String" Unicode="false" />
         <Parameter Name="orderBy" Type="graph.browseQueryOrder" />
+        <Parameter Name="optimizedBrowse" Type="Edm.Boolean" />
         <ReturnType Type="Collection(graph.browseQueryResponseItem)" />
       </Action>
       <Action Name="bypassActivationLock" IsBound="true">
@@ -25456,6 +25497,15 @@
         <Parameter Name="bindingParameter" Type="graph.call" />
         <Parameter Name="reason" Type="graph.rejectReason" />
         <Parameter Name="callbackUri" Type="Edm.String" Unicode="false" />
+      </Action>
+      <Action Name="reject" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.copilotPackage" Nullable="false" />
+        <Parameter Name="version" Type="Edm.String" Unicode="false">
+          <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
+        </Parameter>
+        <Parameter Name="reviewerComment" Type="Edm.String" Unicode="false">
+          <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
+        </Parameter>
       </Action>
       <Action Name="release" IsBound="true">
         <Parameter Name="bindingParameter" Type="Collection(graph.printJob)" />
@@ -30056,6 +30106,21 @@
         <Parameter Name="endDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
         <ReturnType Type="microsoft.graph.identityGovernance.workflowsInsightsSummary" />
       </Function>
+      <Annotations Target="microsoft.graph.a2aAuthorization">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Authentication configuration used to invoke the Agent2Agent server." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.a2aAuthorization/referenceId">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Reference identifier for the A2A authentication configuration." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.a2aAuthorization/type">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The type of authorization required to invoke the Agent2Agent server." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.a2aAuthorizationType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The supported authorization types for invoking the Agent2Agent server." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.a2aAuthorizationType/unknownFutureValue">
+        <Annotation Term="Org.OData.Core.V1.Description" String="A marker value for members added after the release of this API." />
+      </Annotations>
       <Annotations Target="microsoft.graph.actionState">
         <Annotation Term="Org.OData.Core.V1.Description" String="State of the action on the device" />
       </Annotations>
@@ -30154,6 +30219,51 @@
           </Record>
         </Annotation>
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Entity that represents an agent registration containing metadata, endpoint&#xA;configuration, tools, and publishing information.&#xA;This entity provides developers and administrators with all details needed to&#xA;manage agent instances including their instructions, owners, publishing status,&#xA;and associated tools." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/a2aAuthorization">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Authentication configuration used to invoke the Agent2Agent server." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/agentCard">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Flexible Json manifest containing agent card information following public manifest&#xA;specifications. Can include displayName, description, iconUrl, version, provider,&#xA;capabilities, skills, security, and other manifest-defined fields." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/agentIdentityBlueprintId">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Agent identity blueprint identifier." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/agentIdentityId">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Entra agent identity identifier." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/createdBy">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The unique identifier of the user or app who created the agent registration." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/description">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The agent description providing an overview of its purpose and capabilities." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/displayName">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Display name for the agent instance." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/lastPublishedBy">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The unique identifier of the last person to publish the agent." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/managedByAppId">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Application identifier managing this agent." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/originatingStore">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Name of the store/system where the agent originated." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/ownerIds">
+        <Annotation Term="Org.OData.Core.V1.Description" String="List of owner identifiers  for the agent in case of user registering agent. Either owners or managedby is required" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/sourceAgentId">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Original agent identifier from the source system.&#xA;For Graph create requests, this property is required and must be a non-null,&#xA;non-empty string containing a non-whitespace character. Legacy reads may return null.&#xA;On PATCH, omission or null preserves the stored value; an empty string is applied." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/sourceCreatedDateTime">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the agent instance was created from source." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.agentRegistration/sourceLastModifiedDateTime">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The date and time when the agent instance was last modified from source." />
       </Annotations>
       <Annotations Target="microsoft.graph.agentUser/managerApplications">
         <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
@@ -31255,6 +31365,9 @@
       </Annotations>
       <Annotations Target="microsoft.graph.appLogUploadState/unknownFutureValue">
         <Annotation Term="Org.OData.Core.V1.Description" String="Evolvable enumeration sentinel value. Do not use." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.approve(microsoft.graph.copilotPackage, Edm.String, Edm.String, Edm.String)">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Approve one current logical individual request under the bound title. After normal required-body validation and exact request selection, the service uses the stored type of that individual request; no caller-provided request type is accepted. A request whose stored type is publish is always refused with guidance to use publish, before supported-kind stored-version, readiness, or status checks and without approval, even when already approved or when its stored version is null or differs. For access and hiring requests, the exact stored request version and current branch readiness are checked before any already-approved success: activation for hiring, and block plus administrator-configured settings for access. This operation does not activate, unblock, change settings, install, or grant consent. Success means the matching request was observed approved, possibly without a new submission, not that a new or effective grant was made, and is not atomic with later readiness changes." />
       </Annotations>
       <Annotations Target="microsoft.graph.assignUserToDevice(microsoft.graph.windowsAutopilotDeviceIdentity, Edm.String, Edm.String)">
         <Annotation Term="Org.OData.Core.V1.Description" String="Assigns user to Autopilot devices." />
@@ -32985,7 +33098,7 @@
       </Annotations>
       <Annotations Target="microsoft.graph.copilotPackageDetail/requestMetadata">
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
-        <Annotation Term="Org.OData.Core.V1.Description" String="Request metadata returned by an explicit opt-in package detail read. Null when not loaded." />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Request metadata snapshot. Select exactly id and requestMetadata on a keyed package GET for metadata only, without Preview or acquisition. Authorization or load failures return an error, not a Preview fallback. Empty requests means metadata loaded with no matching requests. Other reads can return null when metadata is not loaded." />
       </Annotations>
       <Annotations Target="microsoft.graph.copilotPackageDetail/totalRunTimeInHours">
         <Annotation Term="Org.OData.Core.V1.Description" String="Total hours worked by the agent." />
@@ -33006,7 +33119,11 @@
       </Annotations>
       <Annotations Target="microsoft.graph.copilotPackageRequestInfo/identifier">
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
-        <Annotation Term="Org.OData.Core.V1.Description" String="The business request identifier returned by Governance, or null when unavailable. Not a requester identity, title identifier, correlation identifier, or Graph resource key or address. Uniqueness and lifetime stability are not guaranteed. No existing Graph operation in this proposal consumes this value." />
+        <Annotation Term="Org.OData.Core.V1.Description" String="The business request identifier returned by Governance, or null when unavailable. Not a requester identity, title identifier, correlation identifier, or Graph resource key or address. Uniqueness and lifetime stability are not guaranteed. For supported access and hiring requests, the approve action accepts this value as the requestId of the current logical request under the bound title and the required packageVersion; it does not identify an immutable submission." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.copilotPackageRequestInfo/packageVersion">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="The stored package version of this individual request. A nonblank source version is copied verbatim, without trimming or selecting a default. Null when the source version is missing, empty, whitespace-only, or otherwise unavailable. Not the package's current or latest version. A null value cannot be used as the required packageVersion for approve." />
       </Annotations>
       <Annotations Target="microsoft.graph.copilotPackageRequestInfo/requestedBy">
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
@@ -33081,6 +33198,9 @@
       </Annotations>
       <Annotations Target="microsoft.graph.copilotPackageRequestType/update">
         <Annotation Term="Org.OData.Core.V1.Description" String="A request to update a package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.copilotRoot/agentRegistrations">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Navigation property to access agent registrations at /copilot/agentRegistrations." />
       </Annotations>
       <Annotations Target="microsoft.graph.createSnapshot(Collection(microsoft.graph.configurationBaseline), Edm.String, Edm.String, Collection(Edm.String))">
         <Annotation Term="Org.OData.Core.V1.RequiresExplicitBinding" Bool="true" />
@@ -36944,6 +37064,73 @@
             </PropertyValue>
           </Record>
         </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/copilot/agentRegistrations">
+        <Annotation Term="Org.OData.Capabilities.V1.CountRestrictions">
+          <Record>
+            <PropertyValue Property="Countable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+          <Record>
+            <PropertyValue Property="Filterable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true" />
+            <PropertyValue Property="RequiredProperties">
+              <Collection>
+                <PropertyPath>createdBy</PropertyPath>
+                <PropertyPath>displayName</PropertyPath>
+                <PropertyPath>sourceAgentId</PropertyPath>
+                <PropertyPath>sourceCreatedDateTime</PropertyPath>
+                <PropertyPath>sourceLastModifiedDateTime</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Readable" Bool="false" />
+            <PropertyValue Property="ReadByKeyRestrictions">
+              <Record>
+                <PropertyValue Property="Readable" Bool="true" />
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SearchRestrictions">
+          <Record>
+            <PropertyValue Property="Searchable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SelectSupport">
+          <Record>
+            <PropertyValue Property="Supported" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SkipSupported" Bool="false" />
+        <Annotation Term="Org.OData.Capabilities.V1.SortRestrictions">
+          <Record>
+            <PropertyValue Property="Sortable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="false" />
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true" />
+            <PropertyValue Property="UpdateMethod">
+              <EnumMember>Org.OData.Capabilities.V1.HttpMethod/PATCH</EnumMember>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="Collection of agent registrations accessible at /copilot/agentRegistrations.&#xA;Note: GET collection (list) is disabled; only GET by key is supported.&#xA;Create requests require sourceAgentId to be non-null, non-empty and contain a non-whitespace character." />
       </Annotations>
       <Annotations Target="microsoft.graph.GraphService/devices">
         <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
@@ -43072,6 +43259,9 @@
             </Record>
           </Collection>
         </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.reject(microsoft.graph.copilotPackage, Edm.String, Edm.String)">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Reject a submitted or staged package title through Governance. This is a title/version review operation, not an individual user-request operation, and does not block or delete the package." />
       </Annotations>
       <Annotations Target="microsoft.graph.relatedTenant/isMicrosoftInfrastructure">
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
