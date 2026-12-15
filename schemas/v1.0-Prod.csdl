@@ -2553,6 +2553,13 @@
         <Member Name="junk" Value="14" />
         <Member Name="unknownFutureValue" Value="15" />
       </EnumType>
+      <EnumType Name="mailFolderOperationStatus">
+        <Member Name="notStarted" Value="0" />
+        <Member Name="running" Value="1" />
+        <Member Name="succeeded" Value="2" />
+        <Member Name="failed" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
+      </EnumType>
       <EnumType Name="mailTipsType" IsFlags="true">
         <Member Name="automaticReplies" Value="1" />
         <Member Name="mailboxFullStatus" Value="2" />
@@ -10907,6 +10914,10 @@
         <Property Name="type" Type="Edm.String" />
         <Property Name="webUrl" Type="Edm.String" />
       </ComplexType>
+      <ComplexType Name="resourceRoleRiskAnalysisResult">
+        <Property Name="riskAnalysisResults" Type="Collection(graph.riskAnalysisResult)" Nullable="false" />
+        <NavigationProperty Name="resourceRole" Type="graph.accessPackageResourceRole" />
+      </ComplexType>
       <ComplexType Name="resourceSpecificPermission">
         <Property Name="description" Type="Edm.String" />
         <Property Name="displayName" Type="Edm.String" />
@@ -10996,6 +11007,14 @@
         <Property Name="b" Type="Edm.Byte" Nullable="false" />
         <Property Name="g" Type="Edm.Byte" Nullable="false" />
         <Property Name="r" Type="Edm.Byte" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="riskAnalysisResult">
+        <Property Name="externalReferenceUrl" Type="Edm.String" />
+        <Property Name="violations" Type="Collection(graph.riskAnalysisViolation)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="riskAnalysisViolation">
+        <Property Name="description" Type="Edm.String" />
+        <Property Name="level" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="riskServicePrincipalActivity">
         <Property Name="detail" Type="graph.riskDetail" />
@@ -12652,6 +12671,7 @@
         <Property Name="justification" Type="Edm.String" />
         <Property Name="parameters" Type="graph.accessPackageAssignmentRequestParameters" />
         <Property Name="requestType" Type="graph.accessPackageRequestType" />
+        <Property Name="resourceRoleRiskAnalysisResults" Type="Collection(graph.resourceRoleRiskAnalysisResult)" Nullable="false" />
         <Property Name="schedule" Type="graph.entitlementManagementSchedule" />
         <Property Name="state" Type="graph.accessPackageRequestState" />
         <Property Name="status" Type="Edm.String" />
@@ -17129,7 +17149,12 @@
         <NavigationProperty Name="messageRules" Type="Collection(graph.messageRule)" ContainsTarget="true" />
         <NavigationProperty Name="messages" Type="Collection(graph.message)" ContainsTarget="true" />
         <NavigationProperty Name="multiValueExtendedProperties" Type="Collection(graph.multiValueLegacyExtendedProperty)" ContainsTarget="true" />
+        <NavigationProperty Name="operations" Type="Collection(graph.mailFolderOperation)" ContainsTarget="true" />
         <NavigationProperty Name="singleValueExtendedProperties" Type="Collection(graph.singleValueLegacyExtendedProperty)" ContainsTarget="true" />
+      </EntityType>
+      <EntityType Name="mailFolderOperation" BaseType="graph.entity">
+        <Property Name="resourceLocation" Type="Edm.String" />
+        <Property Name="status" Type="graph.mailFolderOperationStatus" />
       </EntityType>
       <EntityType Name="mailSearchFolder" BaseType="graph.mailFolder">
         <Property Name="filterQuery" Type="Edm.String" />
@@ -20232,6 +20257,7 @@
         <Property Name="placeId" Type="Edm.String" />
       </EntityType>
       <EntityType Name="unmuteParticipantOperation" BaseType="graph.commsOperation" OpenType="true" />
+      <EntityType Name="updateAllMessagesReadStateOperation" BaseType="graph.mailFolderOperation" />
       <EntityType Name="updateRecordingStatusOperation" BaseType="graph.commsOperation" OpenType="true" />
       <EntityType Name="urlAssessmentRequest" BaseType="graph.threatAssessmentRequest">
         <Property Name="url" Type="Edm.String" Nullable="false" />
@@ -26516,6 +26542,11 @@
         <Parameter Name="bindingParameter" Type="graph.cloudPcOnPremisesConnection" />
         <Parameter Name="adDomainPassword" Type="Edm.String" Unicode="false" />
       </Action>
+      <Action Name="updateAllMessagesReadState" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.mailFolder" />
+        <Parameter Name="isRead" Type="Edm.Boolean" />
+        <Parameter Name="suppressReadReceipts" Type="Edm.Boolean" />
+      </Action>
       <Action Name="updateAllowedCombinations" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.authenticationStrengthPolicy" />
         <Parameter Name="allowedCombinations" Type="Collection(graph.authenticationMethodModes)" />
@@ -29349,6 +29380,7 @@
         <Member Name="compliant" Value="1" />
         <Member Name="nonCompliant" Value="2" />
         <Member Name="unknownFutureValue" Value="3" />
+        <Member Name="warning" Value="4" />
       </EnumType>
       <EnumType Name="lifecyclePolicyEnforcementActionState">
         <Member Name="none" Value="0" />
@@ -29776,8 +29808,8 @@
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="replyMode" Type="microsoft.graph.identityGovernance.customTaskExtensionReplyMode" Nullable="false" />
-        <NavigationProperty Name="createdBy" Type="graph.user" />
-        <NavigationProperty Name="lastModifiedBy" Type="graph.user" />
+        <NavigationProperty Name="createdBy" Type="graph.directoryObject" />
+        <NavigationProperty Name="lastModifiedBy" Type="graph.directoryObject" />
       </EntityType>
       <EntityType Name="guestLifecyclePolicy" BaseType="microsoft.graph.identityGovernance.lifecyclePolicy" />
       <EntityType Name="identityLifecycle" BaseType="graph.entity" Abstract="true">
@@ -29977,8 +30009,8 @@
         <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="targetSubjectType" Type="microsoft.graph.identityGovernance.subjectType" Nullable="false" />
         <NavigationProperty Name="administrationScopeTargets" Type="Collection(graph.directoryObject)" />
-        <NavigationProperty Name="createdBy" Type="graph.user" />
-        <NavigationProperty Name="lastModifiedBy" Type="graph.user" />
+        <NavigationProperty Name="createdBy" Type="graph.directoryObject" />
+        <NavigationProperty Name="lastModifiedBy" Type="graph.directoryObject" />
         <NavigationProperty Name="tasks" Type="Collection(microsoft.graph.identityGovernance.task)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="workflowTemplate" BaseType="graph.entity">
@@ -40251,6 +40283,63 @@
           </Record>
         </Annotation>
       </Annotations>
+      <Annotations Target="microsoft.graph.mailFolder/operations">
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2024-04-29" />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2024-06-30" />
+              <PropertyValue Property="Version" String="2024-04/PrivatePreview:updateAllMessagesReadStateAPI" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.mailFolderOperation">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2024-04-29" />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2024-06-30" />
+              <PropertyValue Property="Version" String="2024-04/PrivatePreview:updateAllMessagesReadStateAPI" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.mailFolderOperationStatus">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2024-04-29" />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2024-06-30" />
+              <PropertyValue Property="Version" String="2024-04/PrivatePreview:updateAllMessagesReadStateAPI" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
       <Annotations Target="microsoft.graph.malwareState">
         <Annotation Term="Org.OData.Core.V1.Revisions">
           <Collection>
@@ -46335,6 +46424,34 @@
       </Annotations>
       <Annotations Target="microsoft.graph.unpublish(microsoft.graph.bookingBusiness)">
         <Annotation Term="Org.OData.Core.V1.Description" String="Prevents the general public from seeing the scheduling page of this business." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.updateAllMessagesReadState(microsoft.graph.mailFolder, Edm.Boolean, Edm.Boolean)">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2024-04-29" />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2024-06-30" />
+              <PropertyValue Property="Version" String="2024-04/PrivatePreview:updateAllMessagesReadStateAPI" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.updateAllMessagesReadStateOperation">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2024-04-29" />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2024-06-30" />
+              <PropertyValue Property="Version" String="2024-04/PrivatePreview:updateAllMessagesReadStateAPI" />
+            </Record>
+          </Collection>
+        </Annotation>
       </Annotations>
       <Annotations Target="microsoft.graph.updateDeviceProperties(microsoft.graph.windowsAutopilotDeviceIdentity, Edm.String, Edm.String, Edm.String, Edm.String)">
         <Annotation Term="Org.OData.Core.V1.Description" String="Updates properties on Autopilot devices." />

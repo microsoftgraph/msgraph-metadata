@@ -564,6 +564,13 @@
         <Member Name="wpa" Value="1" />
         <Member Name="wep" Value="2" />
       </EnumType>
+      <EnumType Name="apiUsageReportOnboardingStatus">
+        <Member Name="enabling" Value="0" />
+        <Member Name="enabled" Value="1" />
+        <Member Name="disabling" Value="2" />
+        <Member Name="disabled" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
+      </EnumType>
       <EnumType Name="appCredentialRestrictionType">
         <Member Name="passwordAddition" Value="0" />
         <Member Name="passwordLifetime" Value="1" />
@@ -3241,6 +3248,7 @@
         <Member Name="itemMajorVersionLimit" Value="4" />
         <Member Name="maxStoragePerContainerInBytes" Value="5" />
         <Member Name="unknownFutureValue" Value="6" />
+        <Member Name="isOfficeRestricted" Value="7" />
       </EnumType>
       <EnumType Name="fileVaultState" IsFlags="true">
         <Member Name="success" Value="0" />
@@ -3811,6 +3819,12 @@
         <Member Name="directory" Value="2" />
         <Member Name="private" Value="3" />
         <Member Name="bing" Value="4" />
+      </EnumType>
+      <EnumType Name="lockType">
+        <Member Name="none" Value="0" />
+        <Member Name="exclusive" Value="1" />
+        <Member Name="shared" Value="2" />
+        <Member Name="unknownFutureValue" Value="3" />
       </EnumType>
       <EnumType Name="longRunningOperationStatus">
         <Member Name="notStarted" Value="0" />
@@ -9909,6 +9923,9 @@
         <Property Name="email" Type="Edm.String" />
         <Property Name="objectId" Type="Edm.String" />
       </ComplexType>
+      <ComplexType Name="driveSettings">
+        <Property Name="itemDefaultSensitivityLabelId" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="edgeHomeButtonConfiguration" Abstract="true" />
       <ComplexType Name="edgeHomeButtonHidden" BaseType="graph.edgeHomeButtonConfiguration" />
       <ComplexType Name="edgeHomeButtonLoadsStartPage" BaseType="graph.edgeHomeButtonConfiguration" />
@@ -10100,6 +10117,7 @@
       </ComplexType>
       <ComplexType Name="fileStorageContainerCustomPropertyDictionary" BaseType="graph.Dictionary" OpenType="true" />
       <ComplexType Name="fileStorageContainerCustomPropertyValue">
+        <Property Name="isPatternToken" Type="Edm.Boolean" />
         <Property Name="isSearchable" Type="Edm.Boolean" />
         <Property Name="value" Type="Edm.String" Nullable="false" />
       </ComplexType>
@@ -10112,6 +10130,7 @@
       <ComplexType Name="fileStorageContainerTypeRegistrationSettings">
         <Property Name="isDiscoverabilityEnabled" Type="Edm.Boolean" />
         <Property Name="isItemVersioningEnabled" Type="Edm.Boolean" />
+        <Property Name="isOfficeRestricted" Type="Edm.Boolean" Nullable="false" />
         <Property Name="isSearchEnabled" Type="Edm.Boolean" />
         <Property Name="isSharingRestricted" Type="Edm.Boolean" />
         <Property Name="itemMajorVersionLimit" Type="Edm.Int64" />
@@ -10123,6 +10142,7 @@
         <Property Name="consumingTenantOverridables" Type="graph.fileStorageContainerTypeSettingsOverride" />
         <Property Name="isDiscoverabilityEnabled" Type="Edm.Boolean" />
         <Property Name="isItemVersioningEnabled" Type="Edm.Boolean" />
+        <Property Name="isOfficeRestricted" Type="Edm.Boolean" Nullable="false" />
         <Property Name="isSearchEnabled" Type="Edm.Boolean" />
         <Property Name="isSharingRestricted" Type="Edm.Boolean" />
         <Property Name="itemMajorVersionLimit" Type="Edm.Int64" />
@@ -10401,6 +10421,8 @@
       </ComplexType>
       <ComplexType Name="integerRange">
         <Property Name="end" Type="Edm.Int64" />
+        <Property Name="maximum" Type="Edm.Int64" />
+        <Property Name="minimum" Type="Edm.Int64" />
         <Property Name="start" Type="Edm.Int64" />
       </ComplexType>
       <ComplexType Name="internalSponsors" BaseType="graph.userSet" />
@@ -10875,6 +10897,12 @@
       </ComplexType>
       <ComplexType Name="locationConstraintItem" BaseType="graph.location">
         <Property Name="resolveAvailability" Type="Edm.Boolean" />
+      </ComplexType>
+      <ComplexType Name="lockInfo">
+        <Property Name="createdDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="expirationDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="lockType" Type="graph.lockType" Nullable="false" />
+        <Property Name="owners" Type="Collection(graph.userIdentity)" Nullable="false" />
       </ComplexType>
       <ComplexType Name="loggedOnUser">
         <Property Name="lastLogOnDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
@@ -12548,6 +12576,27 @@
         <Property Name="inactiveThresholdDays" Type="Edm.Int32" />
         <Property Name="removeAccountsBelowDiskFreePercentage" Type="Edm.Int32" />
       </ComplexType>
+      <ComplexType Name="sharePointApiUsageDataPoint">
+        <Property Name="activeApps" Type="Edm.Int32" />
+        <Property Name="appId" Type="Edm.String" />
+        <Property Name="billedHeavyRequestCount" Type="Edm.Int64" />
+        <Property Name="billedStandardRequestCount" Type="Edm.Int64" />
+        <Property Name="heavyRequestCount" Type="Edm.Int64" />
+        <Property Name="serviceArea" Type="Edm.String" />
+        <Property Name="standardRequestCount" Type="Edm.Int64" />
+        <Property Name="tenantId" Type="Edm.String" />
+        <Property Name="throttledRequests" Type="Edm.Int64" />
+        <Property Name="usageDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="usageMB" Type="Edm.Int64" />
+        <Property Name="usageRequests" Type="Edm.Int64" />
+      </ComplexType>
+      <ComplexType Name="sharePointApiUsageReport">
+        <Property Name="dataPoints" Type="Collection(graph.sharePointApiUsageDataPoint)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="sharePointGroupIdentity" BaseType="graph.identity" OpenType="true">
+        <Property Name="principalId" Type="Edm.String" />
+        <Property Name="title" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="sharePointGroupMigrationTaskParameters" BaseType="graph.sharePointMigrationTaskParameters">
         <Property Name="sourceGroupIdentity" Type="graph.groupIdentity" />
         <Property Name="targetGroupIdentity" Type="graph.groupIdentity" />
@@ -12563,6 +12612,7 @@
       </ComplexType>
       <ComplexType Name="sharePointIdentitySet" BaseType="graph.identitySet" OpenType="true">
         <Property Name="group" Type="graph.identity" />
+        <Property Name="sharePointGroup" Type="graph.sharePointGroupIdentity" />
         <Property Name="siteGroup" Type="graph.sharePointIdentity" />
         <Property Name="siteUser" Type="graph.sharePointIdentity" />
       </ComplexType>
@@ -12613,6 +12663,10 @@
       <ComplexType Name="sharingLink">
         <Property Name="application" Type="graph.identity" />
         <Property Name="configuratorUrl" Type="Edm.String" />
+        <Property Name="createdBy" Type="graph.sharePointIdentitySet" />
+        <Property Name="createdDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="lastModifiedBy" Type="graph.sharePointIdentitySet" />
+        <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="preventsDownload" Type="Edm.Boolean" />
         <Property Name="scope" Type="Edm.String" />
         <Property Name="type" Type="Edm.String" />
@@ -15795,6 +15849,13 @@
         <Property Name="ssid" Type="Edm.String" Nullable="false" />
         <Property Name="wiFiSecurityType" Type="graph.aospDeviceOwnerWiFiSecurityType" Nullable="false" />
       </EntityType>
+      <EntityType Name="apiUsageReportEnablementStatus">
+        <Key>
+          <PropertyRef Name="metric" />
+        </Key>
+        <Property Name="metric" Type="Edm.String" Nullable="false" />
+        <Property Name="onboardingStatus" Type="graph.apiUsageReportOnboardingStatus" Nullable="false" />
+      </EntityType>
       <EntityType Name="appCatalogs">
         <NavigationProperty Name="teamsApps" Type="Collection(graph.teamsApp)" ContainsTarget="true" />
       </EntityType>
@@ -16583,6 +16644,7 @@
         <Property Name="isDeletable" Type="Edm.Boolean" />
         <Property Name="isReorderable" Type="Edm.Boolean" />
         <Property Name="isSealed" Type="Edm.Boolean" />
+        <Property Name="isSearchable" Type="Edm.Boolean" />
         <Property Name="lookup" Type="graph.lookupColumn" />
         <Property Name="name" Type="Edm.String" />
         <Property Name="number" Type="graph.numberColumn" />
@@ -18615,6 +18677,7 @@
         <Property Name="driveType" Type="Edm.String" />
         <Property Name="owner" Type="graph.identitySet" />
         <Property Name="quota" Type="graph.quota" />
+        <Property Name="settings" Type="graph.driveSettings" />
         <Property Name="sharePointIds" Type="graph.sharepointIds" />
         <Property Name="system" Type="graph.systemFacet" />
         <NavigationProperty Name="activities" Type="Collection(graph.itemActivityOLD)" ContainsTarget="true" />
@@ -18637,6 +18700,7 @@
         <Property Name="folder" Type="graph.folder" />
         <Property Name="image" Type="graph.image" />
         <Property Name="location" Type="graph.geoCoordinates" />
+        <Property Name="lockInfo" Type="graph.lockInfo" />
         <Property Name="malware" Type="graph.malware" />
         <Property Name="media" Type="graph.media" />
         <Property Name="package" Type="graph.package" />
@@ -18963,6 +19027,7 @@
         <Property Name="containerTypeId" Type="Edm.Guid" Nullable="false" />
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
         <Property Name="customProperties" Type="graph.fileStorageContainerCustomPropertyDictionary" />
+        <Property Name="dataLocationCode" Type="Edm.String" />
         <Property Name="description" Type="Edm.String" />
         <Property Name="displayName" Type="Edm.String" Nullable="false" />
         <Property Name="externalGroupId" Type="Edm.Guid" />
@@ -18990,6 +19055,7 @@
         <Property Name="name" Type="Edm.String" Nullable="false" />
         <Property Name="owningAppId" Type="Edm.Guid" Nullable="false" />
         <Property Name="settings" Type="graph.fileStorageContainerTypeSettings" Nullable="false" />
+        <NavigationProperty Name="permissions" Type="Collection(graph.permission)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="fileStorageContainerTypeAppPermissionGrant">
         <Key>
@@ -21212,6 +21278,29 @@
       <EntityType Name="microsoftAccountUserConversationMember" BaseType="graph.conversationMember">
         <Property Name="userId" Type="Edm.String" />
       </EntityType>
+      <EntityType Name="microsoftAppsFileStorageContainerAppUsage">
+        <Key>
+          <PropertyRef Name="appId" />
+        </Key>
+        <Property Name="activeContainerCount" Type="Edm.Int64" Nullable="false" />
+        <Property Name="activeStorageUsedInBytes" Type="Edm.Int64" Nullable="false" />
+        <Property Name="appId" Type="Edm.String" Nullable="false" />
+        <Property Name="displayName" Type="Edm.String" />
+      </EntityType>
+      <EntityType Name="microsoftAppsFileStorageContainerGeoUsage">
+        <Key>
+          <PropertyRef Name="dataLocationCode" />
+        </Key>
+        <Property Name="activeContainerCount" Type="Edm.Int64" Nullable="false" />
+        <Property Name="activeStorageUsedInBytes" Type="Edm.Int64" Nullable="false" />
+        <Property Name="dataLocationCode" Type="Edm.String" Nullable="false" />
+        <NavigationProperty Name="usageByApp" Type="Collection(graph.microsoftAppsFileStorageContainerAppUsage)" ContainsTarget="true" />
+      </EntityType>
+      <EntityType Name="microsoftAppsFileStorageContainerUsage" BaseType="graph.entity">
+        <Property Name="totalActiveContainerCount" Type="Edm.Int64" Nullable="false" />
+        <Property Name="totalActiveStorageUsedInBytes" Type="Edm.Int64" Nullable="false" />
+        <NavigationProperty Name="usageByDataLocation" Type="Collection(graph.microsoftAppsFileStorageContainerGeoUsage)" ContainsTarget="true" />
+      </EntityType>
       <EntityType Name="microsoftAuthenticatorAuthenticationMethod" BaseType="graph.authenticationMethod">
         <Property Name="clientAppName" Type="graph.microsoftAuthenticatorAuthenticationMethodClientAppName" />
         <Property Name="deviceTag" Type="Edm.String" />
@@ -22620,6 +22709,7 @@
       <EntityType Name="reportRoot">
         <NavigationProperty Name="applicationSignInDetailedSummary" Type="Collection(graph.applicationSignInDetailedSummary)" ContainsTarget="true" />
         <NavigationProperty Name="authenticationMethods" Type="graph.authenticationMethodsRoot" ContainsTarget="true" />
+        <NavigationProperty Name="microsoftAppsFileStorageContainerUsageSummary" Type="graph.microsoftAppsFileStorageContainerUsage" ContainsTarget="true" />
         <NavigationProperty Name="serviceActivity" Type="graph.serviceActivity" ContainsTarget="true" />
         <NavigationProperty Name="sla" Type="graph.serviceLevelAgreementRoot" ContainsTarget="true" />
         <NavigationProperty Name="userInsights" Type="graph.userInsightsRoot" ContainsTarget="true" />
@@ -23022,6 +23112,7 @@
       </EntityType>
       <EntityType Name="sharePointGroup" BaseType="graph.entity">
         <Property Name="description" Type="Edm.String" />
+        <Property Name="principalId" Type="Edm.String" />
         <Property Name="title" Type="Edm.String" Nullable="false" />
         <NavigationProperty Name="members" Type="Collection(graph.sharePointGroupMember)" ContainsTarget="true" />
       </EntityType>
@@ -23049,6 +23140,7 @@
         <Property Name="identity" Type="graph.sharePointIdentitySet" />
       </EntityType>
       <EntityType Name="sharePointIdentityMapping" BaseType="graph.entity">
+        <Property Name="deleted" Type="graph.deleted" />
         <Property Name="sourceOrganizationId" Type="Edm.Guid" Nullable="false" />
       </EntityType>
       <EntityType Name="sharePointMigrationEvent" BaseType="graph.entity">
@@ -23118,6 +23210,9 @@
         <Property Name="parameters" Type="graph.sharePointMigrationTaskParameters" Nullable="false" />
         <Property Name="startedDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
         <Property Name="status" Type="graph.sharePointMigrationTaskStatus" Nullable="false" />
+      </EntityType>
+      <EntityType Name="sharePointReportSettings" BaseType="graph.entity">
+        <NavigationProperty Name="apiUsageReportMetrics" Type="Collection(graph.apiUsageReportEnablementStatus)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="sharePointRoot" BaseType="graph.entity">
         <NavigationProperty Name="migrations" Type="graph.sharePointMigrationsRoot" ContainsTarget="true" />
@@ -26735,6 +26830,9 @@
         <Parameter Name="bindingParameter" Type="graph.driveItem" />
       </Action>
       <Action Name="archive" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.fileStorageContainer" />
+      </Action>
+      <Action Name="archive" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.site" />
       </Action>
       <Action Name="archive" IsBound="true">
@@ -26906,6 +27004,7 @@
         <Parameter Name="sensitivityLabelId" Type="Edm.String" Unicode="false" />
         <Parameter Name="assignmentMethod" Type="graph.sensitivityLabelAssignmentMethod" />
         <Parameter Name="justificationText" Type="Edm.String" Unicode="false" />
+        <Parameter Name="appliedByUser" Type="graph.userIdentity" />
       </Action>
       <Action Name="assignUserToDevice" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.windowsAutopilotDeviceIdentity" />
@@ -27262,9 +27361,7 @@
       <Action Name="createUploadSession" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.driveItem" />
         <Parameter Name="item" Type="graph.driveItemUploadableProperties" />
-        <Parameter Name="deferCommit" Type="Edm.Boolean">
-          <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
-        </Parameter>
+        <Parameter Name="deferCommit" Type="Edm.Boolean" />
         <ReturnType Type="graph.uploadSession" />
       </Action>
       <Action Name="createZeroTouchWebToken" IsBound="true">
@@ -27308,6 +27405,11 @@
       </Action>
       <Action Name="disable" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.managedDevice" />
+      </Action>
+      <Action Name="disableApiUsageReport" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.sharePointReportSettings" />
+        <Parameter Name="metric" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="graph.apiUsageReportEnablementStatus" />
       </Action>
       <Action Name="disableLostMode" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.managedDevice" />
@@ -27367,6 +27469,11 @@
       </Action>
       <Action Name="enableAndroidDeviceAdministratorEnrollment" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.deviceManagement" />
+      </Action>
+      <Action Name="enableApiUsageReport" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.sharePointReportSettings" />
+        <Parameter Name="metric" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="graph.apiUsageReportEnablementStatus" />
       </Action>
       <Action Name="enableApplicableArchitectures" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.win32LobApp" />
@@ -29124,6 +29231,11 @@
         <Parameter Name="bindingParameter" Type="graph.managedDevice" />
       </Action>
       <Action Name="lock" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.driveItem" />
+        <Parameter Name="durationMinutes" Type="Edm.Int32" Nullable="false" />
+        <ReturnType Type="graph.lockInfo" />
+      </Action>
+      <Action Name="lock" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.fileStorageContainer" />
         <Parameter Name="lockState" Type="graph.siteLockState">
           <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
@@ -29347,6 +29459,9 @@
         <Parameter Name="bindingParameter" Type="graph.depOnboardingSetting" />
         <Parameter Name="depToken" Type="Edm.String" Unicode="false" />
         <Parameter Name="deviceSerialNumbers" Type="Collection(Edm.String)" Unicode="false" />
+      </Action>
+      <Action Name="releaseLock" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.driveItem" />
       </Action>
       <Action Name="remediate" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.unifiedRoleManagementAlertIncident" />
@@ -30138,6 +30253,10 @@
       <Action Name="terminate" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.deviceManagementPartner" />
       </Action>
+      <Action Name="transferPrincipalOwnership" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.fileStorageContainer" />
+        <Parameter Name="transferTo" Type="graph.identitySet" Nullable="false" />
+      </Action>
       <Action Name="translateExchangeIds" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.user" />
         <Parameter Name="InputIds" Type="Collection(Edm.String)" Nullable="false" Unicode="false" />
@@ -30170,6 +30289,9 @@
       <Action Name="unarchive" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.driveItem" />
         <ReturnType Type="graph.driveItem" />
+      </Action>
+      <Action Name="unarchive" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.fileStorageContainer" />
       </Action>
       <Action Name="unarchive" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.site" />
@@ -30905,6 +31027,28 @@
         <Parameter Name="sourcePrincipalName" Type="Edm.String" Unicode="false" />
         <ReturnType Type="graph.sharePointMigrationTask" />
       </Function>
+      <Function Name="getByUser" IsBound="true">
+        <Parameter Name="bindingParameter" Type="Collection(graph.fileStorageContainer)" />
+        <Parameter Name="userObjectId" Type="Edm.Guid" Nullable="false" />
+        <ReturnType Type="Collection(graph.fileStorageContainer)" Nullable="false" />
+      </Function>
+      <Function Name="getByUser" IsBound="true">
+        <Parameter Name="bindingParameter" Type="Collection(graph.fileStorageContainer)" />
+        <Parameter Name="userObjectId" Type="Edm.Guid" Nullable="false" />
+        <Parameter Name="role" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="Collection(graph.fileStorageContainer)" Nullable="false" />
+      </Function>
+      <Function Name="getByUser" IsBound="true">
+        <Parameter Name="bindingParameter" Type="Collection(graph.fileStorageContainer)" />
+        <Parameter Name="userPrincipalName" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="Collection(graph.fileStorageContainer)" Nullable="false" />
+      </Function>
+      <Function Name="getByUser" IsBound="true">
+        <Parameter Name="bindingParameter" Type="Collection(graph.fileStorageContainer)" />
+        <Parameter Name="userPrincipalName" Type="Edm.String" Nullable="false" Unicode="false" />
+        <Parameter Name="role" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="Collection(graph.fileStorageContainer)" Nullable="false" />
+      </Function>
       <Function Name="getComanagedDevicesSummary" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.deviceManagement" />
         <ReturnType Type="graph.comanagedDevicesSummary" />
@@ -31295,6 +31439,40 @@
       <Function Name="getSharePointActivityUserDetail" IsBound="true">
         <Parameter Name="reportRoot" Type="graph.reportRoot" />
         <Parameter Name="period" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="Edm.Stream" Nullable="false" />
+      </Function>
+      <Function Name="getSharePointApiUsage" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.reportRoot" />
+        <Parameter Name="date" Type="Edm.DateTimeOffset" Nullable="false" />
+        <Parameter Name="appId" Type="Edm.String" Nullable="false" Unicode="false" />
+        <Parameter Name="reportType" Type="Edm.String" Unicode="false">
+          <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
+        </Parameter>
+        <ReturnType Type="Edm.Stream" Nullable="false" />
+      </Function>
+      <Function Name="getSharePointApiUsage" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.reportRoot" />
+        <Parameter Name="date" Type="Edm.DateTimeOffset" Nullable="false" />
+        <Parameter Name="reportType" Type="Edm.String" Unicode="false">
+          <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
+        </Parameter>
+        <ReturnType Type="Edm.Stream" Nullable="false" />
+      </Function>
+      <Function Name="getSharePointApiUsage" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.reportRoot" />
+        <Parameter Name="period" Type="Edm.String" Nullable="false" Unicode="false" />
+        <Parameter Name="appId" Type="Edm.String" Nullable="false" Unicode="false" />
+        <Parameter Name="reportType" Type="Edm.String" Unicode="false">
+          <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
+        </Parameter>
+        <ReturnType Type="Edm.Stream" Nullable="false" />
+      </Function>
+      <Function Name="getSharePointApiUsage" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.reportRoot" />
+        <Parameter Name="period" Type="Edm.String" Nullable="false" Unicode="false" />
+        <Parameter Name="reportType" Type="Edm.String" Unicode="false">
+          <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
+        </Parameter>
         <ReturnType Type="Edm.Stream" Nullable="false" />
       </Function>
       <Function Name="getSharePointSiteUsageDetail" IsBound="true">
@@ -31836,14 +32014,14 @@
       </Function>
       <Term Name="bannerImageWebUrlContent" Type="Edm.String" />
       <Term Name="bannerImageWebUrlContentError" Type="Edm.String" />
+      <Term Name="camlQueries" Type="Edm.String" AppliesTo="microsoft.graph.groundingItem)" />
       <Term Name="changed" Type="Edm.Boolean" AppliesTo="microsoft.graph.driveItem" />
       <Term Name="channelCreationMode" Type="Edm.String" AppliesTo="microsoft.graph.channel" />
       <Term Name="conflictBehavior" Type="Edm.String" AppliesTo="microsoft.graph.driveItem" />
+      <Term Name="corpusSize" Type="Edm.String" AppliesTo="microsoft.graph.groundingItem)" />
       <Term Name="downloadUrl" Type="Edm.String" AppliesTo="microsoft.graph.driveItem" />
       <Term Name="hasReplies" Type="Edm.Boolean" AppliesTo="microsoft.graph.chatMessage" />
-      <Term Name="queries" Type="Edm.String" AppliesTo="microsoft.graph.groundingItem)" />
       <Term Name="sharedChanged" Type="Edm.Boolean" AppliesTo="microsoft.graph.driveItem" />
-      <Term Name="size" Type="Edm.String" AppliesTo="microsoft.graph.groundingItem)" />
       <Term Name="sourceUrl" Type="Edm.String" AppliesTo="microsoft.graph.driveItem" />
       <Term Name="teamCreationMode" Type="Edm.String" AppliesTo="microsoft.graph.team" />
       <Term Name="temporaryId" Type="Edm.String" AppliesTo="microsoft.graph.chatMessageHostedContent" />
@@ -32500,8 +32678,8 @@
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="replyMode" Type="microsoft.graph.identityGovernance.customTaskExtensionReplyMode" Nullable="false" />
-        <NavigationProperty Name="createdBy" Type="graph.user" />
-        <NavigationProperty Name="lastModifiedBy" Type="graph.user" />
+        <NavigationProperty Name="createdBy" Type="graph.directoryObject" />
+        <NavigationProperty Name="lastModifiedBy" Type="graph.directoryObject" />
       </EntityType>
       <EntityType Name="guestLifecyclePolicy" BaseType="microsoft.graph.identityGovernance.lifecyclePolicy" />
       <EntityType Name="identityLifecycle" BaseType="graph.entity" Abstract="true">
@@ -32705,8 +32883,8 @@
         <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="targetSubjectType" Type="microsoft.graph.identityGovernance.subjectType" Nullable="false" />
         <NavigationProperty Name="administrationScopeTargets" Type="Collection(graph.directoryObject)" />
-        <NavigationProperty Name="createdBy" Type="graph.user" />
-        <NavigationProperty Name="lastModifiedBy" Type="graph.user" />
+        <NavigationProperty Name="createdBy" Type="graph.directoryObject" />
+        <NavigationProperty Name="lastModifiedBy" Type="graph.directoryObject" />
         <NavigationProperty Name="tasks" Type="Collection(microsoft.graph.identityGovernance.task)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="workflowTemplate" BaseType="graph.entity">
@@ -53501,6 +53679,36 @@
       <Annotations Target="microsoft.graph.installState/unknown">
         <Annotation Term="Org.OData.Core.V1.Description" String="Unknown." />
       </Annotations>
+      <Annotations Target="microsoft.graph.integerRange/maximum">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2023-06-13" />
+              <PropertyValue Property="Description" String="The maximum property is deprecated and will stop returning data on July 31, 2023. Please use the end property instead of this." />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2023-07-31" />
+              <PropertyValue Property="Version" String="2023-06/Tasks_And_Plans" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.integerRange/minimum">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2023-06-13" />
+              <PropertyValue Property="Description" String="The minimum property is deprecated and will stop returning data on July 31, 2023. Please use the start property instead of this." />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2023-07-31" />
+              <PropertyValue Property="Version" String="2023-06/Tasks_And_Plans" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
       <Annotations Target="microsoft.graph.intendedPurpose">
         <Annotation Term="Org.OData.Core.V1.Description" String="PFX Import Options." />
       </Annotations>
@@ -60386,6 +60594,33 @@
       </Annotations>
       <Annotations Target="microsoft.graph.metricTimeSeriesDataPoint/value">
         <Annotation Term="Org.OData.Core.V1.Description" String="Value of the metric time series data point" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.microsoftAppsFileStorageContainerAppUsage/activeContainerCount">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.microsoftAppsFileStorageContainerAppUsage/activeStorageUsedInBytes">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.microsoftAppsFileStorageContainerAppUsage/appId">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.microsoftAppsFileStorageContainerAppUsage/displayName">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.microsoftAppsFileStorageContainerGeoUsage/activeContainerCount">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.microsoftAppsFileStorageContainerGeoUsage/activeStorageUsedInBytes">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.microsoftAppsFileStorageContainerGeoUsage/dataLocationCode">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.microsoftAppsFileStorageContainerUsage/totalActiveContainerCount">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.microsoftAppsFileStorageContainerUsage/totalActiveStorageUsedInBytes">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
       </Annotations>
       <Annotations Target="microsoft.graph.microsoftEdgeChannel">
         <Annotation Term="Org.OData.Core.V1.Description" String="The enum to specify the channels for Microsoft Edge apps." />
