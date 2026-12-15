@@ -1165,6 +1165,7 @@
         <Member Name="itemMajorVersionLimit" Value="4" />
         <Member Name="maxStoragePerContainerInBytes" Value="5" />
         <Member Name="unknownFutureValue" Value="6" />
+        <Member Name="isOfficeRestricted" Value="7" />
       </EnumType>
       <EnumType Name="filterMode">
         <Member Name="include" Value="0" />
@@ -1517,6 +1518,13 @@
         <Member Name="disabled" Value="1" />
         <Member Name="limited" Value="2" />
         <Member Name="unknownFutureValue" Value="3" />
+      </EnumType>
+      <EnumType Name="meetingEngagementType">
+        <Member Name="reaction" Value="0" />
+        <Member Name="hand" Value="1" />
+        <Member Name="camera" Value="2" />
+        <Member Name="microphone" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
       </EnumType>
       <EnumType Name="meetingLiveShareOptions">
         <Member Name="enabled" Value="0" />
@@ -2025,6 +2033,13 @@
         <Member Name="notOnboarded" Value="0" />
         <Member Name="onboarding" Value="1" />
         <Member Name="onboarded" Value="2" />
+      </EnumType>
+      <EnumType Name="reportAction">
+        <Member Name="unknown" Value="0" />
+        <Member Name="junk" Value="1" />
+        <Member Name="notJunk" Value="2" />
+        <Member Name="phish" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
       </EnumType>
       <EnumType Name="requiredPasswordType">
         <Member Name="deviceDefault" Value="0" />
@@ -4369,6 +4384,7 @@
       </ComplexType>
       <ComplexType Name="fileStorageContainerCustomPropertyDictionary" BaseType="graph.Dictionary" OpenType="true" />
       <ComplexType Name="fileStorageContainerCustomPropertyValue">
+        <Property Name="isPatternToken" Type="Edm.Boolean" />
         <Property Name="isSearchable" Type="Edm.Boolean" />
         <Property Name="value" Type="Edm.String" Nullable="false" />
       </ComplexType>
@@ -4380,6 +4396,7 @@
       <ComplexType Name="fileStorageContainerTypeRegistrationSettings">
         <Property Name="isDiscoverabilityEnabled" Type="Edm.Boolean" />
         <Property Name="isItemVersioningEnabled" Type="Edm.Boolean" />
+        <Property Name="isOfficeRestricted" Type="Edm.Boolean" Nullable="false" />
         <Property Name="isSearchEnabled" Type="Edm.Boolean" />
         <Property Name="isSharingRestricted" Type="Edm.Boolean" />
         <Property Name="itemMajorVersionLimit" Type="Edm.Int64" />
@@ -4391,6 +4408,7 @@
         <Property Name="consumingTenantOverridables" Type="graph.fileStorageContainerTypeSettingsOverride" />
         <Property Name="isDiscoverabilityEnabled" Type="Edm.Boolean" />
         <Property Name="isItemVersioningEnabled" Type="Edm.Boolean" />
+        <Property Name="isOfficeRestricted" Type="Edm.Boolean" Nullable="false" />
         <Property Name="isSearchEnabled" Type="Edm.Boolean" />
         <Property Name="isSharingRestricted" Type="Edm.Boolean" />
         <Property Name="itemMajorVersionLimit" Type="Edm.Int64" />
@@ -4881,6 +4899,11 @@
       </ComplexType>
       <ComplexType Name="mediaSource">
         <Property Name="contentCategory" Type="graph.mediaSourceContentCategory" />
+      </ComplexType>
+      <ComplexType Name="meetingEngagement">
+        <Property Name="dateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="engagementSubType" Type="Edm.String" />
+        <Property Name="engagementType" Type="graph.meetingEngagementType" />
       </ComplexType>
       <ComplexType Name="meetingParticipantInfo">
         <Property Name="identity" Type="graph.identitySet" />
@@ -5640,11 +5663,16 @@
         <Property Name="inactiveThresholdDays" Type="Edm.Int32" />
         <Property Name="removeAccountsBelowDiskFreePercentage" Type="Edm.Int32" />
       </ComplexType>
+      <ComplexType Name="sharePointGroupIdentity" BaseType="graph.identity" OpenType="true">
+        <Property Name="principalId" Type="Edm.String" />
+        <Property Name="title" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="sharePointIdentity" BaseType="graph.identity" OpenType="true">
         <Property Name="loginName" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="sharePointIdentitySet" BaseType="graph.identitySet" OpenType="true">
         <Property Name="group" Type="graph.identity" />
+        <Property Name="sharePointGroup" Type="graph.sharePointGroupIdentity" />
         <Property Name="siteGroup" Type="graph.sharePointIdentity" />
         <Property Name="siteUser" Type="graph.sharePointIdentity" />
       </ComplexType>
@@ -7143,6 +7171,7 @@
       <EntityType Name="attendanceRecord" BaseType="graph.entity">
         <Property Name="attendanceIntervals" Type="Collection(graph.attendanceInterval)" />
         <Property Name="emailAddress" Type="Edm.String" />
+        <Property Name="engagements" Type="Collection(graph.meetingEngagement)" />
         <Property Name="externalRegistrationInformation" Type="graph.virtualEventExternalRegistrationInformation" />
         <Property Name="identity" Type="graph.identity" />
         <Property Name="registrationId" Type="Edm.String" />
@@ -8262,6 +8291,9 @@
           </Collection>
         </Annotation>
       </EntityType>
+      <EntityType Name="directoryRoleManagementDeletedItemContainer" BaseType="graph.entity">
+        <NavigationProperty Name="roleDefinitions" Type="Collection(graph.unifiedRoleDefinition)" ContainsTarget="true" />
+      </EntityType>
       <EntityType Name="directoryRoleTemplate" BaseType="graph.directoryObject" OpenType="true">
         <Property Name="description" Type="Edm.String" />
         <Property Name="displayName" Type="Edm.String" />
@@ -8588,6 +8620,7 @@
         <NavigationProperty Name="migrationJobs" Type="Collection(graph.sharePointMigrationJob)" ContainsTarget="true" />
         <NavigationProperty Name="permissions" Type="Collection(graph.permission)" ContainsTarget="true" />
         <NavigationProperty Name="recycleBin" Type="graph.recycleBin" ContainsTarget="true" />
+        <NavigationProperty Name="sharePointGroups" Type="Collection(graph.sharePointGroup)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="fileStorageContainerType" BaseType="graph.entity">
         <Property Name="billingClassification" Type="graph.fileStorageContainerBillingClassification" Nullable="false" />
@@ -10095,6 +10128,7 @@
         <NavigationProperty Name="certificateBasedAuthConfigurations" Type="Collection(graph.certificateBasedAuthPki)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="rbacApplication" BaseType="graph.entity">
+        <NavigationProperty Name="deletedItems" Type="graph.directoryRoleManagementDeletedItemContainer" ContainsTarget="true" />
         <NavigationProperty Name="resourceNamespaces" Type="Collection(graph.unifiedRbacResourceNamespace)" ContainsTarget="true" />
         <NavigationProperty Name="roleAssignments" Type="Collection(graph.unifiedRoleAssignment)" ContainsTarget="true" />
         <NavigationProperty Name="roleAssignmentScheduleInstances" Type="Collection(graph.unifiedRoleAssignmentScheduleInstance)" ContainsTarget="true" />
@@ -10379,6 +10413,15 @@
       </EntityType>
       <EntityType Name="sharepoint" BaseType="graph.entity">
         <NavigationProperty Name="settings" Type="graph.sharepointSettings" ContainsTarget="true" />
+      </EntityType>
+      <EntityType Name="sharePointGroup" BaseType="graph.entity">
+        <Property Name="description" Type="Edm.String" />
+        <Property Name="principalId" Type="Edm.String" />
+        <Property Name="title" Type="Edm.String" Nullable="false" />
+        <NavigationProperty Name="members" Type="Collection(graph.sharePointGroupMember)" ContainsTarget="true" />
+      </EntityType>
+      <EntityType Name="sharePointGroupMember" BaseType="graph.entity">
+        <Property Name="identity" Type="graph.sharePointIdentitySet" />
       </EntityType>
       <EntityType Name="sharePointMigrationEvent" BaseType="graph.entity">
         <Property Name="correlationId" Type="Edm.String" Nullable="false" />
@@ -12357,6 +12400,9 @@
       </Action>
       <Action Name="createForward" EntitySetPath="bindingParameter" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.message" />
+        <Parameter Name="ToRecipients" Type="Collection(graph.recipient)" />
+        <Parameter Name="Message" Type="graph.message" />
+        <Parameter Name="Comment" Type="Edm.String" Unicode="false" />
         <ReturnType Type="graph.message" />
       </Action>
       <Action Name="createLink" IsBound="true">
@@ -12387,12 +12433,26 @@
         </Parameter>
         <ReturnType Type="graph.permission" />
       </Action>
+      <Action Name="createOrGet" IsBound="true">
+        <Parameter Name="bindingParameter" Type="Collection(graph.onlineMeeting)" />
+        <Parameter Name="chatInfo" Type="graph.chatInfo" />
+        <Parameter Name="endDateTime" Type="Edm.DateTimeOffset" />
+        <Parameter Name="externalId" Type="Edm.String" Nullable="false" Unicode="false" />
+        <Parameter Name="participants" Type="graph.meetingParticipants" />
+        <Parameter Name="startDateTime" Type="Edm.DateTimeOffset" />
+        <Parameter Name="subject" Type="Edm.String" Unicode="false" />
+        <ReturnType Type="graph.onlineMeeting" />
+      </Action>
       <Action Name="createReply" EntitySetPath="bindingParameter" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.message" />
+        <Parameter Name="Message" Type="graph.message" />
+        <Parameter Name="Comment" Type="Edm.String" Unicode="false" />
         <ReturnType Type="graph.message" />
       </Action>
       <Action Name="createReplyAll" EntitySetPath="bindingParameter" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.message" />
+        <Parameter Name="Message" Type="graph.message" />
+        <Parameter Name="Comment" Type="Edm.String" Unicode="false" />
         <ReturnType Type="graph.message" />
       </Action>
       <Action Name="createUploadSession" IsBound="true">
@@ -13259,6 +13319,12 @@
         <Parameter Name="replyMessage" Type="graph.chatMessage" />
         <ReturnType Type="graph.chatMessage" />
       </Action>
+      <Action Name="reportMessage" EntitySetPath="bindingParameter" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.message" />
+        <Parameter Name="ReportAction" Type="graph.reportAction" Nullable="false" />
+        <Parameter Name="IsMessageMoveRequested" Type="Edm.Boolean" />
+        <ReturnType Type="graph.message" />
+      </Action>
       <Action Name="reprocess" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.accessPackageAssignment" />
       </Action>
@@ -13311,6 +13377,10 @@
         <Parameter Name="bindingParameter" Type="graph.fileStorageContainer" />
         <ReturnType Type="graph.fileStorageContainer" />
       </Action>
+      <Action Name="restore" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.unifiedRoleDefinition" Nullable="false" />
+        <ReturnType Type="graph.unifiedRoleDefinition" />
+      </Action>
       <Action Name="restoreVersion" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.driveItemVersion" />
       </Action>
@@ -13341,6 +13411,11 @@
       </Action>
       <Action Name="retryServiceProvisioning" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.user" Nullable="false" />
+      </Action>
+      <Action Name="revokeGrants" IsBound="true">
+        <Parameter Name="bindingParameter" Type="graph.permission" />
+        <Parameter Name="grantees" Type="Collection(graph.driveRecipient)" />
+        <ReturnType Type="graph.permission" />
       </Action>
       <Action Name="revokeSignInSessions" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.user" Nullable="false" />
@@ -18561,6 +18636,9 @@
           </Record>
         </Annotation>
         <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="false" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.directoryRoleManagementDeletedItemContainer/roleDefinitions">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Collection of soft-deleted directory role definitions that can be restored or permanently deleted." />
       </Annotations>
       <Annotations Target="microsoft.graph.directoryRoleTemplate">
         <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="false" />
@@ -23949,6 +24027,9 @@
       </Annotations>
       <Annotations Target="microsoft.graph.ratingUnitedStatesTelevisionType/parentalGuidance">
         <Annotation Term="Org.OData.Core.V1.Description" String="TV-PG, parental guidance" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.rbacApplication/deletedItems">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Container for soft-deleted directory role management resources." />
       </Annotations>
       <Annotations Target="microsoft.graph.rebootNow(microsoft.graph.managedDevice)">
         <Annotation Term="Org.OData.Core.V1.Description" String="Reboot device" />
