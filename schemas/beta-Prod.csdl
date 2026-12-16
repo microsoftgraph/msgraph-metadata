@@ -1166,6 +1166,12 @@
         <Member Name="privileged" Value="1" />
         <Member Name="auto" Value="2" />
       </EnumType>
+      <EnumType Name="assignmentMode">
+        <Member Name="allowed" Value="1" />
+        <Member Name="notAllowed" Value="2" />
+        <Member Name="systemAssigned" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
+      </EnumType>
       <EnumType Name="assignmentScheduleFilterByCurrentUserOptions">
         <Member Name="principal" Value="1" />
         <Member Name="unknownFutureValue" Value="2" />
@@ -10411,6 +10417,15 @@
         <Member Name="allDevicesAndLicensedUsers" Value="3" />
         <Member Name="unknownFutureValue" Value="4" />
       </EnumType>
+      <EnumType Name="roleDefinitionCategories" IsFlags="true">
+        <Member Name="collaboration" Value="1" />
+        <Member Name="devices" Value="2" />
+        <Member Name="global" Value="4" />
+        <Member Name="identity" Value="8" />
+        <Member Name="readOnly" Value="16" />
+        <Member Name="securityAndCompliance" Value="32" />
+        <Member Name="unknownFutureValue" Value="64" />
+      </EnumType>
       <EnumType Name="roleEligibilityScheduleFilterByCurrentUserOptions">
         <Member Name="principal" Value="1" />
         <Member Name="unknownFutureValue" Value="2" />
@@ -14198,10 +14213,18 @@
         <Property Name="keyCredentials" Type="Collection(graph.keyCredentialConfiguration)" Nullable="false" />
         <Property Name="passwordCredentials" Type="Collection(graph.passwordCredentialConfiguration)" Nullable="false" />
       </ComplexType>
+      <ComplexType Name="appManagementCredentialAdditionRestriction" Abstract="true">
+        <Property Name="excludeActors" Type="graph.appManagementPolicyActorExemptions" />
+        <Property Name="isStateSetByMicrosoft" Type="Edm.Boolean" Nullable="false" />
+        <Property Name="restrictForServicePrincipalsCreatedAfterDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="state" Type="graph.appManagementRestrictionState" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="appManagementPolicyActorExemptions">
         <Property Name="customSecurityAttributes" Type="Collection(graph.customSecurityAttributeExemption)" />
       </ComplexType>
-      <ComplexType Name="appManagementServicePrincipalConfiguration" BaseType="graph.appManagementConfiguration" />
+      <ComplexType Name="appManagementServicePrincipalConfiguration" BaseType="graph.appManagementConfiguration">
+        <Property Name="credentials" Type="graph.servicePrincipalCredentialConfiguration" />
+      </ComplexType>
       <ComplexType Name="appMetadata">
         <Property Name="data" Type="Collection(graph.appMetadataEntry)" />
         <Property Name="version" Type="Edm.Int32" Nullable="false" />
@@ -16716,6 +16739,10 @@
       </ComplexType>
       <ComplexType Name="customAppManagementConfiguration" BaseType="graph.appManagementConfiguration">
         <Property Name="applicationRestrictions" Type="graph.customAppManagementApplicationConfiguration" />
+        <Property Name="servicePrincipalRestrictions" Type="graph.customAppManagementServicePrincipalConfiguration" />
+      </ComplexType>
+      <ComplexType Name="customAppManagementServicePrincipalConfiguration">
+        <Property Name="credentials" Type="graph.servicePrincipalCredentialConfiguration" />
       </ComplexType>
       <ComplexType Name="customAppScopeAttributesDictionary" BaseType="graph.Dictionary" OpenType="true" />
       <ComplexType Name="customAppSettings">
@@ -18516,6 +18543,7 @@
         <Property Name="flagStatus" Type="graph.followupFlagStatus" />
         <Property Name="startDateTime" Type="graph.dateTimeTimeZone" />
       </ComplexType>
+      <ComplexType Name="foreignServicePrincipalCredentialAdditionRestriction" BaseType="graph.appManagementCredentialAdditionRestriction" />
       <ComplexType Name="formsSettings">
         <Property Name="isBingImageSearchEnabled" Type="Edm.Boolean" />
         <Property Name="isExternalSendFormEnabled" Type="Edm.Boolean" />
@@ -22889,6 +22917,15 @@
         <Property Name="provisioningStatus" Type="Edm.String" />
         <Property Name="servicePlanId" Type="Edm.Guid" />
         <Property Name="servicePlanName" Type="Edm.String" />
+      </ComplexType>
+      <ComplexType Name="servicePrincipalCredentialAdditionRestriction" BaseType="graph.appManagementCredentialAdditionRestriction">
+        <Property Name="excludeKeyCredentials" Type="Edm.Boolean" Nullable="false" />
+        <Property Name="excludePasswordCredentials" Type="Edm.Boolean" Nullable="false" />
+        <Property Name="excludeSaml" Type="Edm.Boolean" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="servicePrincipalCredentialConfiguration">
+        <Property Name="credentialAddition" Type="graph.servicePrincipalCredentialAdditionRestriction" />
+        <Property Name="foreignServicePrincipalCredentialAddition" Type="graph.foreignServicePrincipalCredentialAdditionRestriction" />
       </ComplexType>
       <ComplexType Name="servicePrincipalIdentity" BaseType="graph.identity" OpenType="true">
         <Property Name="appId" Type="Edm.String" />
@@ -29912,6 +29949,10 @@
         <Property Name="webUrl" Type="Edm.String" />
       </EntityType>
       <EntityType Name="contentManagementRoot" BaseType="graph.entity">
+        <NavigationProperty Name="installedPackageContents" Type="Collection(securityContentManagement.installedContentItem)" />
+        <NavigationProperty Name="installedPackages" Type="Collection(securityContentManagement.installedContentPackage)" ContainsTarget="true" />
+        <NavigationProperty Name="packageContents" Type="Collection(securityContentManagement.contentItem)" />
+        <NavigationProperty Name="packages" Type="Collection(securityContentManagement.contentPackage)" ContainsTarget="true" />
         <NavigationProperty Name="repositories" Type="Collection(securityContentManagement.contentManagementRepository)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="contentModel" BaseType="graph.entity">
@@ -40873,6 +40914,7 @@
         <Property Name="webUrl" Type="Edm.String" />
       </EntityType>
       <EntityType Name="skypeForBusinessUserConversationMember" BaseType="graph.conversationMember">
+        <Property Name="sipAddress" Type="Edm.String" />
         <Property Name="tenantId" Type="Edm.String" />
         <Property Name="userId" Type="Edm.String" />
       </EntityType>
@@ -41213,6 +41255,7 @@
         <Property Name="hasChat" Type="Edm.Boolean" />
         <Property Name="hasChildren" Type="Edm.Boolean" />
         <Property Name="isCritical" Type="Edm.Boolean" />
+        <Property Name="isFeatured" Type="Edm.Boolean" />
         <Property Name="lastModifiedBy" Type="graph.identitySet" />
         <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="notes" Type="graph.itemBody" />
@@ -41977,6 +42020,8 @@
       </EntityType>
       <EntityType Name="unifiedRoleDefinition" BaseType="graph.entity">
         <Property Name="allowedPrincipalTypes" Type="graph.allowedRolePrincipalTypes" />
+        <Property Name="assignmentMode" Type="graph.assignmentMode" />
+        <Property Name="categories" Type="graph.roleDefinitionCategories" />
         <Property Name="deletedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="description" Type="Edm.String" />
         <Property Name="displayName" Type="Edm.String" />
@@ -41984,6 +42029,7 @@
         <Property Name="isEnabled" Type="Edm.Boolean" />
         <Property Name="isPrivileged" Type="Edm.Boolean" />
         <Property Name="resourceScopes" Type="Collection(Edm.String)" Nullable="false" />
+        <Property Name="richDescription" Type="Edm.String" />
         <Property Name="rolePermissions" Type="Collection(graph.unifiedRolePermission)" Nullable="false" />
         <Property Name="templateId" Type="Edm.String" />
         <Property Name="version" Type="Edm.String" />
@@ -50369,10 +50415,21 @@
         <Parameter Name="messageIds" Type="Collection(Edm.String)" Unicode="false" />
         <ReturnType Type="Edm.Boolean" />
       </Action>
+      <Action Name="markReadForUser" IsBound="true">
+        <Parameter Name="bindingParameter" Type="Collection(graph.chatMessage)" />
+        <Parameter Name="user" Type="graph.teamworkUserIdentity" Nullable="false" />
+      </Action>
       <Action Name="markUnread" IsBound="true">
         <Parameter Name="bindingParameter" Type="Collection(graph.serviceUpdateMessage)" />
         <Parameter Name="messageIds" Type="Collection(Edm.String)" Unicode="false" />
         <ReturnType Type="Edm.Boolean" />
+      </Action>
+      <Action Name="markUnreadForUser" IsBound="true">
+        <Parameter Name="bindingParameter" Type="Collection(graph.chatMessage)" />
+        <Parameter Name="user" Type="graph.teamworkUserIdentity" Nullable="false" />
+        <Parameter Name="lastMessageReadDateTime" Type="Edm.DateTimeOffset">
+          <Annotation Term="Org.OData.Core.V1.OptionalParameter" />
+        </Parameter>
       </Action>
       <Action Name="match" IsBound="true">
         <Parameter Name="bindparameter" Type="graph.workbookFunctions" />
@@ -54654,6 +54711,21 @@
         <Parameter Name="bindingParameter" Type="graph.printer" />
         <ReturnType Type="graph.printerCapabilities" />
       </Function>
+      <Function Name="getClipchampActivityUserCounts" IsBound="true">
+        <Parameter Name="reportRoot" Type="graph.reportRoot" />
+        <Parameter Name="period" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="Edm.Stream" Nullable="false" />
+      </Function>
+      <Function Name="getClipchampActivityUserCountsTrend" IsBound="true">
+        <Parameter Name="reportRoot" Type="graph.reportRoot" />
+        <Parameter Name="period" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="Edm.Stream" Nullable="false" />
+      </Function>
+      <Function Name="getClipchampActivityUserDetail" IsBound="true">
+        <Parameter Name="reportRoot" Type="graph.reportRoot" />
+        <Parameter Name="period" Type="Edm.String" Nullable="false" Unicode="false" />
+        <ReturnType Type="Edm.Stream" Nullable="false" />
+      </Function>
       <Function Name="getCloudPcConnectivityHistory" IsBound="true">
         <Parameter Name="bindingParameter" Type="graph.cloudPC" />
         <ReturnType Type="Collection(graph.cloudPcConnectivityEvent)" />
@@ -58876,8 +58948,8 @@
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="replyMode" Type="microsoft.graph.identityGovernance.customTaskExtensionReplyMode" Nullable="false" />
-        <NavigationProperty Name="createdBy" Type="graph.user" />
-        <NavigationProperty Name="lastModifiedBy" Type="graph.user" />
+        <NavigationProperty Name="createdBy" Type="graph.directoryObject" />
+        <NavigationProperty Name="lastModifiedBy" Type="graph.directoryObject" />
       </EntityType>
       <EntityType Name="guestLifecyclePolicy" BaseType="microsoft.graph.identityGovernance.lifecyclePolicy" />
       <EntityType Name="identityLifecycle" BaseType="graph.entity" Abstract="true">
@@ -59081,8 +59153,8 @@
         <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="targetSubjectType" Type="microsoft.graph.identityGovernance.subjectType" Nullable="false" />
         <NavigationProperty Name="administrationScopeTargets" Type="Collection(graph.directoryObject)" />
-        <NavigationProperty Name="createdBy" Type="graph.user" />
-        <NavigationProperty Name="lastModifiedBy" Type="graph.user" />
+        <NavigationProperty Name="createdBy" Type="graph.directoryObject" />
+        <NavigationProperty Name="lastModifiedBy" Type="graph.directoryObject" />
         <NavigationProperty Name="tasks" Type="Collection(microsoft.graph.identityGovernance.task)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="workflowTemplate" BaseType="graph.entity">
@@ -65515,6 +65587,9 @@
         <Annotation Term="Org.OData.Capabilities.V1.SkipSupported" Bool="false" />
         <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="true" />
       </Annotations>
+      <Annotations Target="microsoft.graph.appManagementCredentialAdditionRestriction/isStateSetByMicrosoft">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
       <Annotations Target="microsoft.graph.appManagementLevel">
         <Annotation Term="Org.OData.Core.V1.Description" String="Management levels for apps" />
       </Annotations>
@@ -66330,6 +66405,26 @@
       </Annotations>
       <Annotations Target="microsoft.graph.authenticationFeatureTogglePolicy/kerberosChannelBinding">
         <Annotation Term="Org.OData.Core.V1.Description" String="Kerberos channel binding state. Supported values are enabled, disabled, reportOnly, notConfigured, and the response-only unknownFutureValue. Selecting notConfigured resets this setting to the Entra baseline. Omitted settings are preserved." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.authenticationMethodsPolicy/authenticationMethodConfigurations">
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="NonInsertableNavigationProperties">
+              <Collection>
+                <NavigationPropertyPath>microsoft.authMethodPolicy.passwordAuthenticationMethodConfiguration/passwordManagementPolicy</NavigationPropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="NonUpdatableNavigationProperties">
+              <Collection>
+                <NavigationPropertyPath>microsoft.authMethodPolicy.passwordAuthenticationMethodConfiguration/passwordManagementPolicy</NavigationPropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
       </Annotations>
       <Annotations Target="microsoft.graph.authenticationTransformConstant">
         <Annotation Term="Org.OData.Core.V1.Description" String="Authentication transform values for Windows10 VPN policies with IKEv2 connection type." />
@@ -67433,6 +67528,21 @@
               </PropertyValue>
               <PropertyValue Property="RemovalDate" Date="2026-11-06" />
               <PropertyValue Property="Version" String="2023-11/New_Properties_Added" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.callSettings">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2026-12-04" />
+              <PropertyValue Property="Description" String="The CallSettings APIs are deprecated and will stop returning data on December 31, 2026." />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2026-12-31" />
+              <PropertyValue Property="Version" String="2026-12/CallSettings_deprecation" />
             </Record>
           </Collection>
         </Annotation>
@@ -70158,7 +70268,19 @@
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
       </Annotations>
       <Annotations Target="microsoft.graph.contentManagementRoot">
-        <Annotation Term="Org.OData.Core.V1.Description" String="The contentManagement segment under `/security`. Groups the content-management resources&#xA;(connected repositories) under a single node." />
+        <Annotation Term="Org.OData.Core.V1.Description" String="The contentManagement segment under `/security`. Groups the content-management resources&#xA;(connected repositories, the published content catalog, and the tenant's installed content)&#xA;under a single node.&#xA;&#xA;The navigation properties below are served by two different backends: `repositories` by&#xA;Sentinel ContentAsCode, and the four Content Hub root collections by Mgmt.ContentHub. AGS&#xA;binds an address per navigation property, so both live under this one node." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.contentManagementRoot/installedPackageContents">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Installed content items listed across every installed package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.contentManagementRoot/installedPackages">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Content packages the tenant has installed, keyed the same way as `packages` so the same&#xA;identity addresses the catalog entry and the tenant's installation of it.&#xA;&#xA;Installed content items are reached through this collection, not as a sibling of it: an&#xA;installed item is only meaningful under the package it was installed from, and the backend&#xA;addresses it by the pair (package, item)." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.contentManagementRoot/packageContents">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Read-only content items published across packages for cross-package discovery." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.contentManagementRoot/packages">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Content packages published in the catalog and available to install. Read-only: the catalog&#xA;is publisher state, and a tenant acts on a package through `installedPackages`." />
       </Annotations>
       <Annotations Target="microsoft.graph.contentManagementRoot/repositories">
         <Annotation Term="Org.OData.Core.V1.Description" String="Connected source-control repositories that deliver security content as code." />
@@ -72002,6 +72124,9 @@
           </Collection>
         </Annotation>
       </Annotations>
+      <Annotations Target="microsoft.graph.customAppManagementServicePrincipalConfiguration">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Service principal restrictions that can be configured on a custom app management policy." />
+      </Annotations>
       <Annotations Target="microsoft.graph.customer">
         <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
           <Record>
@@ -72725,6 +72850,21 @@
       <Annotations Target="microsoft.graph.defenderThreatAction/userDefined">
         <Annotation Term="Org.OData.Core.V1.Description" String="Allow the user to determine the action to take with the detected threat." />
       </Annotations>
+      <Annotations Target="microsoft.graph.delegateAllowedActions">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2026-12-04" />
+              <PropertyValue Property="Description" String="The CallSettings APIs are deprecated and will stop returning data on December 31, 2026." />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2026-12-31" />
+              <PropertyValue Property="Version" String="2026-12/CallSettings_deprecation" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
       <Annotations Target="microsoft.graph.delegatedAdminCustomer/viewpoint">
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
         <Annotation Term="Org.OData.Core.V1.Description" String="The signed-in user's GDAP role assignments for this customer. Read-only. Returned only when selected; populated by filterByCurrentUser and null on ordinary customer reads." />
@@ -72751,6 +72891,21 @@
           <Record>
             <PropertyValue Property="Filterable" Bool="false" />
           </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.delegationSettings">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2026-12-04" />
+              <PropertyValue Property="Description" String="The CallSettings APIs are deprecated and will stop returning data on December 31, 2026." />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2026-12-31" />
+              <PropertyValue Property="Version" String="2026-12/CallSettings_deprecation" />
+            </Record>
+          </Collection>
         </Annotation>
       </Annotations>
       <Annotations Target="microsoft.graph.deletedItemContainer/lifecyclePolicies">
@@ -84756,6 +84911,26 @@
           </Record>
         </Annotation>
       </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/authenticationMethodConfigurations">
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="NonInsertableNavigationProperties">
+              <Collection>
+                <NavigationPropertyPath>microsoft.authMethodPolicy.passwordAuthenticationMethodConfiguration/passwordManagementPolicy</NavigationPropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="NonUpdatableNavigationProperties">
+              <Collection>
+                <NavigationPropertyPath>microsoft.authMethodPolicy.passwordAuthenticationMethodConfiguration/passwordManagementPolicy</NavigationPropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+      </Annotations>
       <Annotations Target="microsoft.graph.GraphService/chats">
         <Annotation Term="Org.OData.Capabilities.V1.ExpandRestrictions">
           <Record>
@@ -85137,7 +85312,13 @@
         </Annotation>
         <Annotation Term="Org.OData.Capabilities.V1.ExpandRestrictions">
           <Record>
-            <PropertyValue Property="Expandable" Bool="false" />
+            <PropertyValue Property="Expandable" Bool="true" />
+            <PropertyValue Property="NonExpandableProperties">
+              <Collection>
+                <NavigationPropertyPath>emailThresholdSettings</NavigationPropertyPath>
+                <NavigationPropertyPath>serviceSettings</NavigationPropertyPath>
+              </Collection>
+            </PropertyValue>
           </Record>
         </Annotation>
         <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
@@ -85243,7 +85424,7 @@
             </PropertyValue>
           </Record>
         </Annotation>
-        <Annotation Term="Org.OData.Core.V1.Description" String="The spending policies that govern Copilot Credits consumption." />
+        <Annotation Term="Org.OData.Core.V1.Description" String="The spending policies that govern Copilot Credits consumption. Supports&#xA;$filter=modelTemplate/id eq '{modelTemplateId}' to find all policies referencing a&#xA;template, including disabled policies. The identifier is the template entity's id,&#xA;not its URL or display name. This filter does not require $expand." />
       </Annotations>
       <Annotations Target="microsoft.graph.GraphService/copilot/costManagement/spendingPolicies/emailThresholdSettings">
         <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
@@ -86495,6 +86676,506 @@
           </Record>
         </Annotation>
         <Annotation Term="Org.OData.Core.V1.Description" String="Route node for the `/security/contentManagement` singleton." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/security/contentManagement/installedPackageContents">
+        <Annotation Term="Org.OData.Capabilities.V1.CountRestrictions">
+          <Record>
+            <PropertyValue Property="Countable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+          <Record>
+            <PropertyValue Property="Filterable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Readable" Bool="true" />
+            <PropertyValue Property="ReadByKeyRestrictions">
+              <Record>
+                <PropertyValue Property="Readable" Bool="false" />
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SearchRestrictions">
+          <Record>
+            <PropertyValue Property="Searchable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SelectSupport">
+          <Record>
+            <PropertyValue Property="Supported" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SkipSupported" Bool="false" />
+        <Annotation Term="Org.OData.Capabilities.V1.SortRestrictions">
+          <Record>
+            <PropertyValue Property="NonSortableProperties">
+              <Collection>
+                <PropertyPath>contentProductId</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>kind</PropertyPath>
+                <PropertyPath>packageId</PropertyPath>
+                <PropertyPath>packageVersion</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="Sortable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="true" />
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="Content items installed across every package in the calling tenant, under&#xA;/security/contentManagement/installedPackageContents." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/security/contentManagement/installedPackages">
+        <Annotation Term="Org.OData.Capabilities.V1.CountRestrictions">
+          <Record>
+            <PropertyValue Property="Countable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ExpandRestrictions">
+          <Record>
+            <PropertyValue Property="Expandable" Bool="true" />
+            <PropertyValue Property="NonExpandableProperties">
+              <Collection />
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+          <Record>
+            <PropertyValue Property="Filterable" Bool="true" />
+            <PropertyValue Property="NonFilterableProperties">
+              <Collection>
+                <PropertyPath>author</PropertyPath>
+                <PropertyPath>author/displayName</PropertyPath>
+                <PropertyPath>author/email</PropertyPath>
+                <PropertyPath>author/link</PropertyPath>
+                <PropertyPath>categories</PropertyPath>
+                <PropertyPath>categories/domains</PropertyPath>
+                <PropertyPath>categories/verticals</PropertyPath>
+                <PropertyPath>dependencies</PropertyPath>
+                <PropertyPath>description</PropertyPath>
+                <PropertyPath>descriptionHtml</PropertyPath>
+                <PropertyPath>displayName</PropertyPath>
+                <PropertyPath>icon</PropertyPath>
+                <PropertyPath>mainTemplate</PropertyPath>
+                <PropertyPath>providers</PropertyPath>
+                <PropertyPath>publisherDisplayName</PropertyPath>
+                <PropertyPath>source</PropertyPath>
+                <PropertyPath>source/displayName</PropertyPath>
+                <PropertyPath>source/kind</PropertyPath>
+                <PropertyPath>source/sourceId</PropertyPath>
+                <PropertyPath>support</PropertyPath>
+                <PropertyPath>support/displayName</PropertyPath>
+                <PropertyPath>support/email</PropertyPath>
+                <PropertyPath>support/link</PropertyPath>
+                <PropertyPath>support/tier</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Readable" Bool="true" />
+            <PropertyValue Property="ReadByKeyRestrictions">
+              <Record>
+                <PropertyValue Property="Readable" Bool="true" />
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SearchRestrictions">
+          <Record>
+            <PropertyValue Property="Searchable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SelectSupport">
+          <Record>
+            <PropertyValue Property="Supported" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SkipSupported" Bool="false" />
+        <Annotation Term="Org.OData.Capabilities.V1.SortRestrictions">
+          <Record>
+            <PropertyValue Property="NonSortableProperties">
+              <Collection>
+                <PropertyPath>author</PropertyPath>
+                <PropertyPath>categories</PropertyPath>
+                <PropertyPath>contentProductId</PropertyPath>
+                <PropertyPath>dependencies</PropertyPath>
+                <PropertyPath>description</PropertyPath>
+                <PropertyPath>descriptionHtml</PropertyPath>
+                <PropertyPath>displayName</PropertyPath>
+                <PropertyPath>icon</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>mainTemplate</PropertyPath>
+                <PropertyPath>providers</PropertyPath>
+                <PropertyPath>publisherDisplayName</PropertyPath>
+                <PropertyPath>source</PropertyPath>
+                <PropertyPath>support</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="Sortable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="true" />
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true" />
+            <PropertyValue Property="UpdateMethod">
+              <EnumMember>Org.OData.Capabilities.V1.HttpMethod/PATCH</EnumMember>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="Content packages the calling tenant has installed, under&#xA;/security/contentManagement/installedPackages." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/security/contentManagement/installedPackages/contents">
+        <Annotation Term="Org.OData.Capabilities.V1.CountRestrictions">
+          <Record>
+            <PropertyValue Property="Countable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+          <Record>
+            <PropertyValue Property="Filterable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Readable" Bool="true" />
+            <PropertyValue Property="ReadByKeyRestrictions">
+              <Record>
+                <PropertyValue Property="Readable" Bool="true" />
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SearchRestrictions">
+          <Record>
+            <PropertyValue Property="Searchable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SelectSupport">
+          <Record>
+            <PropertyValue Property="Supported" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SkipSupported" Bool="false" />
+        <Annotation Term="Org.OData.Capabilities.V1.SortRestrictions">
+          <Record>
+            <PropertyValue Property="NonSortableProperties">
+              <Collection>
+                <PropertyPath>contentProductId</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>kind</PropertyPath>
+                <PropertyPath>packageId</PropertyPath>
+                <PropertyPath>packageVersion</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="Sortable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="true" />
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true" />
+            <PropertyValue Property="UpdateMethod">
+              <EnumMember>Org.OData.Capabilities.V1.HttpMethod/PATCH</EnumMember>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="The content items this tenant has installed under one package, at&#xA;/security/contentManagement/installedPackages/{packageId}/contents." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/security/contentManagement/packageContents">
+        <Annotation Term="Org.OData.Capabilities.V1.CountRestrictions">
+          <Record>
+            <PropertyValue Property="Countable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+          <Record>
+            <PropertyValue Property="Filterable" Bool="true" />
+            <PropertyValue Property="NonFilterableProperties">
+              <Collection>
+                <PropertyPath>dependencies</PropertyPath>
+                <PropertyPath>description</PropertyPath>
+                <PropertyPath>mainTemplate</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Readable" Bool="true" />
+            <PropertyValue Property="ReadByKeyRestrictions">
+              <Record>
+                <PropertyValue Property="Readable" Bool="false" />
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SearchRestrictions">
+          <Record>
+            <PropertyValue Property="Searchable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SelectSupport">
+          <Record>
+            <PropertyValue Property="Supported" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SkipSupported" Bool="false" />
+        <Annotation Term="Org.OData.Capabilities.V1.SortRestrictions">
+          <Record>
+            <PropertyValue Property="NonSortableProperties">
+              <Collection>
+                <PropertyPath>contentProductId</PropertyPath>
+                <PropertyPath>dependencies</PropertyPath>
+                <PropertyPath>description</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>isDeprecated</PropertyPath>
+                <PropertyPath>kind</PropertyPath>
+                <PropertyPath>mainTemplate</PropertyPath>
+                <PropertyPath>packageId</PropertyPath>
+                <PropertyPath>packageVersion</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="Sortable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="true" />
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="Read-only content items published in the catalog, listed across every package,&#xA;under /security/contentManagement/packageContents.&#xA;&#xA;This query-only collection does not introduce a second resource type or identity. Canonical&#xA;by-key reads remain under /security/contentManagement/packages/{packageId}/contents." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/security/contentManagement/packages">
+        <Annotation Term="Org.OData.Capabilities.V1.CountRestrictions">
+          <Record>
+            <PropertyValue Property="Countable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ExpandRestrictions">
+          <Record>
+            <PropertyValue Property="Expandable" Bool="true" />
+            <PropertyValue Property="NonExpandableProperties">
+              <Collection />
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+          <Record>
+            <PropertyValue Property="Filterable" Bool="true" />
+            <PropertyValue Property="NonFilterableProperties">
+              <Collection>
+                <PropertyPath>author</PropertyPath>
+                <PropertyPath>author/email</PropertyPath>
+                <PropertyPath>author/link</PropertyPath>
+                <PropertyPath>categories</PropertyPath>
+                <PropertyPath>dependencies</PropertyPath>
+                <PropertyPath>description</PropertyPath>
+                <PropertyPath>descriptionHtml</PropertyPath>
+                <PropertyPath>icon</PropertyPath>
+                <PropertyPath>mainTemplate</PropertyPath>
+                <PropertyPath>migratedToPackageId</PropertyPath>
+                <PropertyPath>source</PropertyPath>
+                <PropertyPath>source/displayName</PropertyPath>
+                <PropertyPath>source/kind</PropertyPath>
+                <PropertyPath>source/sourceId</PropertyPath>
+                <PropertyPath>support</PropertyPath>
+                <PropertyPath>support/email</PropertyPath>
+                <PropertyPath>support/link</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Readable" Bool="true" />
+            <PropertyValue Property="ReadByKeyRestrictions">
+              <Record>
+                <PropertyValue Property="Readable" Bool="true" />
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SearchRestrictions">
+          <Record>
+            <PropertyValue Property="Searchable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SelectSupport">
+          <Record>
+            <PropertyValue Property="Supported" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SkipSupported" Bool="false" />
+        <Annotation Term="Org.OData.Capabilities.V1.SortRestrictions">
+          <Record>
+            <PropertyValue Property="NonSortableProperties">
+              <Collection>
+                <PropertyPath>author</PropertyPath>
+                <PropertyPath>categories</PropertyPath>
+                <PropertyPath>contentProductId</PropertyPath>
+                <PropertyPath>dependencies</PropertyPath>
+                <PropertyPath>description</PropertyPath>
+                <PropertyPath>descriptionHtml</PropertyPath>
+                <PropertyPath>icon</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>isDeprecated</PropertyPath>
+                <PropertyPath>isFeatured</PropertyPath>
+                <PropertyPath>isNew</PropertyPath>
+                <PropertyPath>isPreview</PropertyPath>
+                <PropertyPath>kind</PropertyPath>
+                <PropertyPath>mainTemplate</PropertyPath>
+                <PropertyPath>migratedToPackageId</PropertyPath>
+                <PropertyPath>providers</PropertyPath>
+                <PropertyPath>publisherDisplayName</PropertyPath>
+                <PropertyPath>source</PropertyPath>
+                <PropertyPath>support</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="Sortable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="true" />
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="Content packages published in the catalog, under /security/contentManagement/packages." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.GraphService/security/contentManagement/packages/contents">
+        <Annotation Term="Org.OData.Capabilities.V1.CountRestrictions">
+          <Record>
+            <PropertyValue Property="Countable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+          <Record>
+            <PropertyValue Property="Filterable" Bool="true" />
+            <PropertyValue Property="NonFilterableProperties">
+              <Collection>
+                <PropertyPath>dependencies</PropertyPath>
+                <PropertyPath>description</PropertyPath>
+                <PropertyPath>mainTemplate</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Readable" Bool="true" />
+            <PropertyValue Property="ReadByKeyRestrictions">
+              <Record>
+                <PropertyValue Property="Readable" Bool="true" />
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SearchRestrictions">
+          <Record>
+            <PropertyValue Property="Searchable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SelectSupport">
+          <Record>
+            <PropertyValue Property="Supported" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SkipSupported" Bool="false" />
+        <Annotation Term="Org.OData.Capabilities.V1.SortRestrictions">
+          <Record>
+            <PropertyValue Property="NonSortableProperties">
+              <Collection>
+                <PropertyPath>contentProductId</PropertyPath>
+                <PropertyPath>dependencies</PropertyPath>
+                <PropertyPath>description</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>isDeprecated</PropertyPath>
+                <PropertyPath>kind</PropertyPath>
+                <PropertyPath>mainTemplate</PropertyPath>
+                <PropertyPath>packageId</PropertyPath>
+                <PropertyPath>packageVersion</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="Sortable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="true" />
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="The content items one published package ships, under&#xA;/security/contentManagement/packages/{packageId}/contents." />
       </Annotations>
       <Annotations Target="microsoft.graph.GraphService/security/contentManagement/repositories">
         <Annotation Term="Org.OData.Capabilities.V1.CountRestrictions">
@@ -105831,20 +106512,417 @@
       <Annotations Target="microsoft.graph.security.auditSearchAuditRecord">
         <Annotation Term="Org.OData.Core.V1.Description" String="Audit data for Audit Search events." />
       </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.actionProviderType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Provider that supplies the action." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.actionRequestPayload">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Abstract base for action-specific payloads. The concrete subtype named by @odata.type agrees with actionType." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.actionType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Concrete action a rule runs; each value is 1:1 with an actionRequestPayload @odata.type." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.booleanConditionOperator">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Boolean operator combining a group's nested conditions." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseClassification">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Classification set on a case by the updateCase action." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseDetermination">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Determination set on a case by the updateCase action." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.casePriority">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Priority set on a case by the updateCase action." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseSeverity">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Severity set on a case by the updateCase action." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTask">
+        <Annotation Term="Org.OData.Core.V1.Description" String="A task to create on a case." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTask/assignedTo">
+        <Annotation Term="Org.OData.Core.V1.Description" String="User the task is assigned to." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTask/closingNotes">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Notes recorded when completing the task." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTask/description">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Task description." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTask/displayName">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Nonblank task title." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTask/dueDateTime">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Task due date (UTC)." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTask/priority">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Task priority." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTask/status">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Task status." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTaskPriority">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Priority of a case task." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.caseTaskStatus">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Status of a case task." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.clientInfo">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Identity of the caller that created or last modified a rule (object id, name, email, UPN, and actor type)." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.clientInfo/clientInfoType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Type of actor." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.clientInfo/email">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Email address of the actor." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.clientInfo/name">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Display name of the actor." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.clientInfo/objectId">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Directory object id of the actor." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.clientInfo/userPrincipalName">
+        <Annotation Term="Org.OData.Core.V1.Description" String="User principal name of the actor." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.clientInfoType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Type of actor recorded in clientInfo. 'unknown' is a runtime value when the actor kind cannot be determined." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.conditionOperator">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Comparison operator for a single-property condition." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.createCaseTasksActionPayload">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Payload for the createCaseTasks action: the tasks to add to the case." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.createCaseTasksActionPayload/tasks">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Between 1 and 10 non-null tasks to create on the case." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.customFieldNumber/value">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Required nonnegative Int32 value." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.customFieldOptions/values">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Required nonempty option values, each at most 500 characters." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.groupCondition">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Combines nested conditions with a boolean operator (and/or)." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.groupCondition/innerConditions">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Nested conditions combined by the group operator. At least one is required." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.groupCondition/operator">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Boolean operator for the group. Defaults to and when omitted during create." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyArrayChangedChangeType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Kind of change detected on an array-valued property." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyArrayChangedCondition">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Matches when at least one new value was added to the selected property's old/new lists, compared case-insensitively. This does not select a particular added value. Reordering or removal alone does not match." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyArrayChangedCondition/changeType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Kind of change detected." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyArrayCondition">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Flat, case-insensitive comparison of an array-valued property's values. Supported operators are is, isNot, contains, doesNotContain, isAnyOf, isNoneOf, startsWith, doesNotStartWith, endsWith and doesNotEndWith. Does not correlate fields within the same alert or evidence item." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyArrayCondition/propertyValues">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Nonblank literal values compared against the property's values. At least one is required. An empty or missing actual-value list never matches, including negative comparisons." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyChangedCondition">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Matches a reported change to a supported property. changeType selects the old or new value; the inherited operator is retained for Web API contract compatibility." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyChangedCondition/changeType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="How the change is compared." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyChangedCondition/propertyValues">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Case-insensitive exact values for changedFrom or changedTo; at least one nonblank value is required for those modes. Must be empty for changed because that mode does not compare values." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyChangedConditionChangeType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="How a property change is compared: any change, or change from/to a value." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyCondition">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Compares a supported property against one or more literal values." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyCondition/propertyValues">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Nonblank literal values compared against the property. At least one is required. isBefore and isAfter require exactly one parseable timestamp; comparisons use the represented instant." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyConditionBase">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Abstract base for property conditions, including change conditions. Defines the supported property and comparison operator shared by their contracts." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyConditionBase/operator">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Comparison operator. Defaults to is when omitted during create." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyConditionBase/property">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Supported field the condition targets." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyConditionSupportedProperty">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Supported alert and case fields a property condition can target. Members mirror the Defender/Sentinel evidence-field taxonomy 1:1." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyConditionSupportedProperty/caseIncidentClassification">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Incident classification, supported only for case updated triggers with propertyCondition or propertyChangedCondition; not for case created, array, or dynamic conditions." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyDynamicChangedCondition">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Matches a change to the value selected by propertyPath. A change to an unrelated sibling value does not match. changeType controls evaluation; the inherited operator is retained for Web API contract compatibility." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyDynamicChangedCondition/changeType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="How the change is compared." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyDynamicChangedCondition/propertyPath">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Runtime path selecting the property to evaluate." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyDynamicChangedCondition/propertyValues">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Case-insensitive exact values for changedFrom or changedTo; at least one nonblank value is required for those modes. Must be empty for changed because that mode does not compare values." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyDynamicCondition">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Compares a property addressed by a runtime propertyPath against literal values." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyDynamicCondition/propertyPath">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Nonblank runtime path selecting the property to evaluate." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.propertyDynamicCondition/propertyValues">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Nonblank literal values compared against the resolved property. At least one is required. isBefore and isAfter require exactly one parseable timestamp." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.resourceType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Kind of security resource an automation rule targets." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule">
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="Automation rule for a tenant: a trigger, optional conditions, a single action, and scope. Created with a service-generated id via POST, or created or updated by PATCH with a caller-chosen id." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/action">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The single action the rule runs when it fires." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/conditions">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Optional condition tree evaluated before the action runs. Maximum depth is 3 and maximum node count is 50, including groups and their nested innerConditions." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/createdBy">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Identity that created the rule. Server-assigned." />
+        <Annotation Term="Org.OData.Core.V1.Immutable" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/createdDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="When the rule was created (UTC). Server-assigned." />
+        <Annotation Term="Org.OData.Core.V1.Immutable" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/displayName">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Human-readable name of the rule. Must not be empty or whitespace." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/eTag">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Service-owned version tag for optimistic concurrency. To make a conditional write, send the HTTP ETag value returned by Graph unchanged in If-Match" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/lastModifiedBy">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Identity that last modified the rule. Server-assigned." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/lastModifiedDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="When the rule was last modified (UTC). Server-assigned." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/scopes">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Resource scope identifiers keyed to triggersOn: alert accepts unique nonblank workspace GUIDs or an empty collection. An empty alert scope requests tenant-wide all-access and requires tenant-wide authorization; it is not limited automatically to the caller's accessible workspaces. Case requires an empty collection." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/tenantId">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Tenant that owns the rule. Server-assigned." />
+        <Annotation Term="Org.OData.Core.V1.Immutable" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.rule/trigger">
+        <Annotation Term="Org.OData.Core.V1.Description" String="When the rule fires: resource and event." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleAction">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The single action a rule runs when it fires: the provider and action type that select the action, plus its action-specific payload." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleAction/actionProviderType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Provider that supplies the action." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleAction/actionRequestPayload">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Action-specific payload. Abstract base type: every instance carries an @odata.type naming the concrete subtype (for example @odata.type = #microsoft.graph.security.automation.runPlaybookActionPayload), which is 1:1 with actionType. The service validates the two agree on write." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleAction/actionType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Action to run; determines the payload @odata.type." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleCondition">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Abstract base type for rule conditions. Concrete subtypes are selected on the wire via @odata.type." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleTrigger">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Defines when a rule fires: the resource and lifecycle event it listens to." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleTrigger/expirationDateTime">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Optional expiration time. When supplied on write, it must be strictly later than the current UTC time." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleTrigger/isEnabled">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Whether the rule is active." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleTrigger/triggersOn">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Controls the allowed event and scope: alert uses created/workspace; case uses created or updated/none." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.ruleTrigger/triggersWhen">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Event that fires the rule, scoped by triggersOn." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.runPlaybookActionPayload">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Payload for the runPlaybook action: the SOAR playbook to run." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.runPlaybookActionPayload/playbookId">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Nonblank identifier of the SOAR playbook to run." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.sendCaseEmailActionPayload">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Payload for the sendCaseEmail action: recipients to notify about the case." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.sendCaseEmailActionPayload/recipients">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Between 1 and 50 nonblank, valid email addresses to notify." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.triggerEventType">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Lifecycle event that fires a rule." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateAlertActionPayload">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Payload for the updateAlert action: fields to set on the triggering alert." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateAlertActionPayload/assignedTo">
+        <Annotation Term="Org.OData.Core.V1.Description" String="User the alert is assigned to." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateAlertActionPayload/classification">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New alert classification to set." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateAlertActionPayload/determination">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New alert determination to set." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateAlertActionPayload/status">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New alert status to set." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateAlertClassification">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Alert classification set by the updateAlert action." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateAlertDetermination">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Alert determination set by the updateAlert action." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateAlertStatus">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Alert status set by the updateAlert action." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Payload for the updateCase action: optional updates to configure for the triggering case. At least one effective case-field update is required; empty collections and notification recipients alone do not update a case. Sparse rule PATCH preserves omitted settings; nullable scalar null removes that configured setting, not the actual case field. Supplied collections replace rule configuration, not the case's current values." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/assignedTo">
+        <Annotation Term="Org.OData.Core.V1.Description" String="User the case is assigned to." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/caseStatusId">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New case status ID, expected to be a GUID." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/classification">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New case classification." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/closingNotes">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Notes recorded when closing the case." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/customFields">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Optional configured custom-field updates. Returned as an empty collection when unconfigured. Omission during PATCH preserves configured updates; an empty collection removes them without clearing actual case fields. The collection must not be null. Nonempty collections require unique field IDs and non-null typed items containing their required typed values." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/description">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New case description." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/determination">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New case determination." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/displayName">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New case title." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/dueDateTime">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Case due date (UTC)." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/emailNotificationRecipients">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Optional recipients notified about an effective case update, at most 30. Returned as an empty collection when unconfigured. Omission during PATCH preserves configured recipients; an empty collection removes them. The collection and its elements must not be null." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/priority">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New case priority." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/severity">
+        <Annotation Term="Org.OData.Core.V1.Description" String="New case severity." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/summary">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Case summary." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automation.updateCaseActionPayload/tags">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Optional tags to add when the action executes: at most 30 requested tags, each at most 50 UTF-16 code units after trimming. Returned as an empty collection when unconfigured. Omission during PATCH preserves configured tags; an empty collection removes configured additions without clearing actual case tags. Nonempty input is merged existing-first, trimmed, deduplicated case-insensitively and capped at 30. The collection and its elements must not be null." />
+      </Annotations>
       <Annotations Target="microsoft.graph.security.automationRoot">
         <Annotation Term="Org.OData.Core.V1.Description" String="Container for a tenant's security automation resources, exposed at /security/automation." />
-        <Annotation Term="Org.OData.Core.V1.Revisions">
-          <Collection>
-            <Record>
-              <PropertyValue Property="Date" Date="2026-09-06" />
-              <PropertyValue Property="Kind">
-                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
-              </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2027-03-03" />
-              <PropertyValue Property="Version" String="2026-09/PrivatePreview:securityAutomationRules" />
-            </Record>
-          </Collection>
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.automationRoot/rules">
+        <Annotation Term="Org.OData.Capabilities.V1.CountRestrictions">
+          <Record>
+            <PropertyValue Property="Countable" Bool="true" />
+          </Record>
         </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ExpandRestrictions">
+          <Record>
+            <PropertyValue Property="Expandable" Bool="false" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
+          <Record>
+            <PropertyValue Property="Filterable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true" />
+            <PropertyValue Property="NonInsertableProperties">
+              <Collection>
+                <PropertyPath>createdBy</PropertyPath>
+                <PropertyPath>createdDateTime</PropertyPath>
+                <PropertyPath>eTag</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>lastModifiedBy</PropertyPath>
+                <PropertyPath>lastModifiedDateTime</PropertyPath>
+                <PropertyPath>tenantId</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="RequiredProperties">
+              <Collection>
+                <PropertyPath>action</PropertyPath>
+                <PropertyPath>displayName</PropertyPath>
+                <PropertyPath>scopes</PropertyPath>
+                <PropertyPath>trigger</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SelectSupport">
+          <Record>
+            <PropertyValue Property="Supported" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.SkipSupported" Bool="true" />
+        <Annotation Term="Org.OData.Capabilities.V1.SortRestrictions">
+          <Record>
+            <PropertyValue Property="Sortable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.TopSupported" Bool="true" />
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="NonUpdatableProperties">
+              <Collection>
+                <PropertyPath>createdBy</PropertyPath>
+                <PropertyPath>createdDateTime</PropertyPath>
+                <PropertyPath>eTag</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>lastModifiedBy</PropertyPath>
+                <PropertyPath>lastModifiedDateTime</PropertyPath>
+                <PropertyPath>tenantId</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="Updatable" Bool="true" />
+            <PropertyValue Property="UpdateMethod">
+              <EnumMember>Org.OData.Capabilities.V1.HttpMethod/PATCH</EnumMember>
+            </PropertyValue>
+            <PropertyValue Property="Upsertable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="Automation rules defined for the tenant. Containment collection addressed at /security/automation/rules; supports list, create (POST), desired-state upsert and update (PATCH), and delete. List supports bounded $filter, $orderby, $count, $skip, $select, and $top. Filtering uses the public rule model; ordering is limited to scalar paths. Count excludes unauthorized results and is evaluated before skip and top. Follow @odata.nextLink unchanged. PATCH without conditional headers creates if missing or merges an existing rule with bounded concurrency retries. Concrete If-Match accepts a matching strong or weak ETag; If-Match:* is update-only and If-None-Match:* is create-only. Supplying both headers is invalid. DELETE requires If-Match. Prefer:return=representation returns the persisted write representation with Preference-Applied; Prefer:odata.maxpagesize is supported for paging." />
       </Annotations>
       <Annotations Target="microsoft.graph.security.azfwApplicationRuleAggregationEventRecord">
         <Annotation Term="Org.OData.Core.V1.Description" String="Audit data for Azfw Application Rule Aggregation Event events." />
@@ -106325,6 +107403,75 @@
       <Annotations Target="microsoft.graph.security.contentManagement.connect(Collection(microsoft.graph.security.contentManagement.contentManagementRepository), Edm.String, microsoft.graph.security.contentManagement.repositoryType, Collection(microsoft.graph.security.contentManagement.repositoryContentType), microsoft.graph.security.contentManagement.repositorySettings, microsoft.graph.security.contentManagement.repositoryAccessCredential, microsoft.graph.security.contentManagement.deploymentScope, Edm.String, microsoft.graph.security.contentManagement.deploymentIdentity)">
         <Annotation Term="Org.OData.Core.V1.Description" String="Connect a repository." />
       </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentAuthor">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The author information supplied for a catalog package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentAuthor/displayName">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Author display name." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentAuthor/email">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Author email address." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentAuthor/link">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Link to author information." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentCategories">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Taxonomy supplied for a catalog package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentCategories/domains">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Security domains associated with the package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentCategories/verticals">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Industry verticals associated with the package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem">
+        <Annotation Term="Org.OData.Core.V1.Description" String="A content item published in the catalog, at the version that ships in its owning package's&#xA;latest version. Its inherited `id` is the customer-facing Content Hub `ContentId`, which is&#xA;globally unique across packages under the existing customer contract. Read-only, for the same&#xA;reason as the package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/contentProductId">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="ARM-facing product identity of this content item." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/dependencies">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-defined content dependencies as JSON. Included on content-by-id reads and expanded&#xA;package manifests. It is not available from either catalog content collection, including&#xA;with an explicit `$select`." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/description">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Content description, when the publisher supplied one." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/displayName">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Content display name, when the publisher supplied one." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/isDeprecated">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Whether the owning package is deprecated. The flag lives on the package and is copied down,&#xA;so a caller filtering content items does not have to join back to packages to exclude&#xA;deprecated ones." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/kind">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Content kind, for example `analyticsRule` or `workbook`.&#xA;&#xA;Free text rather than a named enum: the publisher adds kinds on its own schedule, and a kind&#xA;published after this schema shipped must reach callers as itself." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/mainTemplate">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-defined deployment template as JSON. Included by default on content-by-id reads;&#xA;it is not available from catalog content collections or expanded package manifests,&#xA;including with an explicit `$select`. The value is the template object itself, not an&#xA;envelope containing content id, version, or a nested template property." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/packageId">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="The owning package identifier carried on the existing Content Hub content payload. It&#xA;preserves the value the Content Hub service already stamps on catalog items, so callers&#xA;that consume Content Hub payloads today keep the identifier they already recognize. This&#xA;is not necessarily the parent Graph route key: the canonical nested `{packageId}` in&#xA;/security/contentManagement/packages/{packageId} is the parent `contentPackage` entity's&#xA;`id`, and this property may hold a different value (for example, the parent's&#xA;`contentProductId`) when the underlying payload uses that reference." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/packageVersion">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="The owning package version this content item ships in." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentItem/version">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="The content version that ships in the owning package's latest version." />
+      </Annotations>
       <Annotations Target="microsoft.graph.security.contentManagement.contentManagementRepository">
         <Annotation Term="Org.OData.Core.V1.Description" String="A connected source-control repository that delivers security content as code&#xA;(the customer-facing shape of the internal Source Control resource). Tenant is resolved&#xA;from the caller token; there is no subscription, resource group, or workspace in the path." />
       </Annotations>
@@ -106372,6 +107519,137 @@
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
         <Annotation Term="Org.OData.Core.V1.Description" String="Workload identity federation details for the connection, when configured. Read-only." />
       </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage">
+        <Annotation Term="Org.OData.Core.V1.Description" String="A content package published in the catalog, at its latest published version.&#xA;&#xA;Read-only: the catalog is what a publisher has released, not tenant state, so there is no&#xA;create, update or delete. A tenant acts on a package through installedPackages.&#xA;&#xA;Collection and by-key responses use the same Graph entity. Properties that only occur in one&#xA;service projection are optional. Author, support, source and categories have stable shapes and&#xA;are modeled as complex values. Dependencies and deployment templates remain JSON because the&#xA;service deliberately exposes those publisher-defined bodies without a fixed schema." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/contents">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The content items the latest version ships.&#xA;&#xA;This is the canonical containment. The flat packageContents route returns the same entity&#xA;shape for cross-package discovery." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/dependencies">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-defined package prerequisites and bill-of-materials criteria as JSON. Available&#xA;on package-by-id reads. It is not available from the packages collection, including with an&#xA;explicit `$select`." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/displayName">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Display name of that version." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/firstPublishDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="When the package first published. Absent when the stored value is not a parsable instant -&#xA;absent means unknown, never an epoch sentinel that would sort as if it were a real date." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/isDeprecated">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Whether the package is deprecated in this catalog generation." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/isFeatured">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Whether the package is editorially promoted. This is a curation decision recorded by the&#xA;publisher, not a property derived from the content." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/isNew">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Whether the package counts as new, as declared by the publisher." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/isPreview">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Whether the latest version is a pre-release, as declared by the publisher." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/kind">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Package kind, for example `solution` or `standalone`.&#xA;&#xA;Free text rather than a named enum: the catalog is fed by a publisher that adds kinds on its&#xA;own schedule, and a kind published after this schema shipped must reach callers as itself&#xA;rather than collapse into a catch-all member. The kinds in use are discoverable from the&#xA;catalog; this contract does not fix the set. Null when the publisher declared no kind." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/lastPublishDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="When the package last published, under the same parsing rule." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/mainTemplate">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-defined deployment template as JSON. Included by default on package-by-id reads;&#xA;it is not available from the packages collection, including with an explicit `$select`. The&#xA;value is the template object itself, not an envelope containing package id, version, or a&#xA;nested template property." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/migratedToPackageId">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-supplied identifier of the package this package migrated to, when one exists." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/source">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher source information. Available on package-by-id reads. It is not available from&#xA;the packages collection, including with an explicit `$select`." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackage/version">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="The version that is latest as of the committed catalog generation." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Shared publisher metadata for the package version represented by a concrete catalog or&#xA;installed package resource. Nullable publisher metadata may be unavailable when not supplied&#xA;or when that version's catalog metadata is no longer available.&#xA;&#xA;This abstract resource has no endpoint or collection of its own." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase/author">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Author information for the package version represented by this resource, when available." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase/categories">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher taxonomy for the package version represented by this resource, when available." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase/contentProductId">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="ARM-facing product identity of the package. Distinct from `id`, which is the identity that is&#xA;stable across versions; this one is the identity Azure Marketplace and ARM know the product by." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase/description">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Description of the package version represented by this resource, when available.&#xA;&#xA;The publisher writes the package description as markup, so this plain-text field is empty&#xA;for most packages today; `descriptionHtml` is the one that is actually populated. Both are&#xA;modeled because the plain field is the one a caller can safely render without sanitizing." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase/descriptionHtml">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Description of the package version represented by this resource as the publisher authored&#xA;it, including markup, when available.&#xA;&#xA;This is the field the publisher actually writes. Callers that render it must treat it as&#xA;untrusted markup and sanitize it; callers that cannot should read `description` instead." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase/icon">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-authored icon reference for the package version represented by this resource, when available." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase/providers">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Security providers associated with the package version represented by this resource, when available." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase/publisherDisplayName">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Display name of the publishing organization for the package version represented by this resource, when available." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageBase/support">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Support contact and tier information for the package version represented by this resource, when available." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageSource">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Source information supplied for a catalog package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageSource/displayName">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Source display name." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageSource/kind">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-defined source kind." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentPackageSource/sourceId">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Identifier assigned by the source." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentSupport">
+        <Annotation Term="Org.OData.Core.V1.Description" String="Support contact and tier information supplied for a catalog package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentSupport/displayName">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Supporting organization or contact display name." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentSupport/email">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Support email address." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentSupport/link">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Link to support information." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.contentSupport/tier">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-defined support tier." />
+      </Annotations>
       <Annotations Target="microsoft.graph.security.contentManagement.deploymentIdentity">
         <Annotation Term="Org.OData.Core.V1.Description" String="Bring-your-own deployment identity. The concrete type (set via `@odata.type`) selects&#xA;whether a service principal or a managed identity backs the connection." />
       </Annotations>
@@ -106413,6 +107691,68 @@
       </Annotations>
       <Annotations Target="microsoft.graph.security.contentManagement.discoveredRepository/url">
         <Annotation Term="Org.OData.Core.V1.Description" String="Repository URL." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentItem">
+        <Annotation Term="Org.OData.Core.V1.Description" String="A content item the calling tenant has installed. The tenant id is omitted for the same reason&#xA;as on the installed package: it is the partition the row was read from, not data the caller&#xA;can usefully query. Its inherited `id` is the same customer-facing `ContentId` used by the&#xA;catalog item and is globally unique across packages.&#xA;&#xA;Read through GET and managed by PATCH upsert and DELETE under its installed package." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentItem/contentProductId">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="ARM-facing product identity of this installed content item." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentItem/installedDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="When the tenant first installed this content item, carried forward across both content and&#xA;package version changes. Absent on rows written before the field existed." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentItem/kind">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Content kind, for example `analyticsRule` or `workbook`. Free text, as on the catalog content&#xA;it was installed from." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentItem/lastModifiedDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="When this installation last actually changed." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentItem/packageId">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="The package identifier recorded on this installed content item's payload. It preserves the&#xA;existing Content Hub package reference carried on the installed content record and is not&#xA;necessarily the parent Graph route key: the canonical nested `{packageId}` in&#xA;/security/contentManagement/installedPackages/{packageId} is the parent `installedContentPackage`&#xA;entity's `id`, and this property may hold a different value (for example, the owning&#xA;package's `contentProductId`) when that is the reference the payload carries." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentItem/packageVersion">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The owning package version this content item was installed under." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentItem/version">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The installed content version." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentPackage">
+        <Annotation Term="Org.OData.Core.V1.Description" String="A content package the calling tenant has installed.&#xA;&#xA;The tenant id is not modeled. It is the partition the row was read from, so returning it would&#xA;add nothing the caller does not already know while making it addressable in a `$filter`, which&#xA;would read as though cross-tenant querying were possible. It is not.&#xA;&#xA;Read through GET and managed by PATCH upsert and DELETE at its stable package URL." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentPackage/contents">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The content items the tenant has installed under this package.&#xA;&#xA;A containment: the service returns these inline under the package when the caller asks with&#xA;`$expand=contents`, and an installed content item has no standalone by-key address of its&#xA;own. Expanding is what turns the common &quot;what does this tenant have, and at what versions&quot;&#xA;question into a single request." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentPackage/dependencies">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-defined prerequisites for the installed catalog version as canonical Graph JSON,&#xA;when available." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentPackage/displayName">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Display name of the installed catalog version. Null when that version's catalog metadata is&#xA;no longer available." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentPackage/installedDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="When the tenant first installed this package, carried forward across upgrades rather than&#xA;reset by them. Absent on rows written before the field existed - absent means unknown, never&#xA;a sentinel date." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentPackage/lastModifiedDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="When this installation last actually changed." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentPackage/mainTemplate">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher-defined deployment template for the installed package version as the template&#xA;object itself, without an id, version, or nested template envelope. On both the&#xA;installedPackages collection and the installed-package by-id endpoint, it is omitted by&#xA;default and available when `$select` names `mainTemplate`; `$select=*,mainTemplate` retains&#xA;the default properties. This is structural JSON rather than a navigation property and is&#xA;never expanded." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentPackage/source">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Publisher source information for the installed catalog version, when available." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.contentManagement.installedContentPackage/version">
+        <Annotation Term="Org.OData.Core.V1.Description" String="The installed version. This is the version the tenant actually holds, which is not&#xA;necessarily the catalog's latest." />
       </Annotations>
       <Annotations Target="microsoft.graph.security.contentManagement.managedIdentityDeploymentIdentity">
         <Annotation Term="Org.OData.Core.V1.Description" String="Bring-your-own user-assigned managed identity." />
@@ -108989,7 +110329,7 @@
         <Annotation Term="Org.OData.Core.V1.Description" String="Entry point to the tenant's security automation resources (automation rules)." />
       </Annotations>
       <Annotations Target="microsoft.graph.security/contentManagement">
-        <Annotation Term="Org.OData.Core.V1.Description" String="Security content management: connected repositories." />
+        <Annotation Term="Org.OData.Core.V1.Description" String="Security content management: connected repositories, content catalog, and installed content." />
       </Annotations>
       <Annotations Target="microsoft.graph.security/huntingSavedFunctions">
         <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
@@ -111855,6 +113195,21 @@
       </Annotations>
       <Annotations Target="microsoft.graph.userAssignment/capabilities">
         <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.userCloudCommunication/callSettings">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2026-12-04" />
+              <PropertyValue Property="Description" String="The CallSettings APIs are deprecated and will stop returning data on December 31, 2026." />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2026-12-31" />
+              <PropertyValue Property="Version" String="2026-12/CallSettings_deprecation" />
+            </Record>
+          </Collection>
+        </Annotation>
       </Annotations>
       <Annotations Target="microsoft.graph.userCredentialUsageDetails">
         <Annotation Term="Org.OData.Capabilities.V1.FilterRestrictions">
@@ -128018,10 +129373,17 @@
         <Property Name="identityProvider" Type="self.identityProvider" Nullable="false" />
       </ComplexType>
       <ComplexType Name="accountEntityMapping" BaseType="self.entityMapping">
+        <Property Name="aadTenantIdColumn" Type="Edm.String" />
         <Property Name="aadUserIdColumn" Type="Edm.String" />
+        <Property Name="cloudAppAccountIdColumn" Type="Edm.String" />
+        <Property Name="displayNameColumn" Type="Edm.String" />
         <Property Name="dnsDomainColumn" Type="Edm.String" />
+        <Property Name="fullNameColumn" Type="Edm.String" />
+        <Property Name="isDomainJoinedColumn" Type="Edm.String" />
         <Property Name="nameColumn" Type="Edm.String" />
         <Property Name="ntDomainColumn" Type="Edm.String" />
+        <Property Name="objectGuidColumn" Type="Edm.String" />
+        <Property Name="puidColumn" Type="Edm.String" />
         <Property Name="sidColumn" Type="Edm.String" />
         <Property Name="upnColumn" Type="Edm.String" />
         <Property Name="upnSuffixColumn" Type="Edm.String" />
@@ -128065,6 +129427,15 @@
       <ComplexType Name="aedAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="agentAdminActivityRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="agentSettingAdminActivity" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="aiAgentEntityMapping" BaseType="self.entityMapping">
+        <Property Name="agentIdColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="agentIdTypeColumn" Type="Edm.String" />
+        <Property Name="agentNameColumn" Type="Edm.String" />
+        <Property Name="hostingPlatformTypeColumn" Type="Edm.String" />
+        <Property Name="instructionsColumn" Type="Edm.String" />
+        <Property Name="tenantIdColumn" Type="Edm.String" />
+        <Property Name="vendorColumn" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="aiAgentEvidence" BaseType="self.alertEvidence">
         <Property Name="agentId" Type="Edm.String" />
         <Property Name="agentName" Type="Edm.String" />
@@ -128317,7 +129688,9 @@
       </ComplexType>
       <ComplexType Name="cloudApplicationEntityMapping" BaseType="self.entityMapping">
         <Property Name="appIdColumn" Type="Edm.String" />
+        <Property Name="instanceNameColumn" Type="Edm.String" />
         <Property Name="nameColumn" Type="Edm.String" />
+        <Property Name="saasIdColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="cloudApplicationEvidence" BaseType="self.alertEvidence">
         <Property Name="appId" Type="Edm.Int64" />
@@ -128556,8 +129929,9 @@
       <ComplexType Name="dlpSensitiveInformationTypeRulePackageCmdletRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="dnsEntityMapping" BaseType="self.entityMapping">
         <Property Name="domainNameColumn" Type="Edm.String" Nullable="false" />
-        <Property Name="hostIpAddressColumn" Type="Edm.String" Nullable="false" />
-        <Property Name="serverIpColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="hostIpAddressColumn" Type="Edm.String" />
+        <Property Name="ipAddressColumn" Type="Edm.String" />
+        <Property Name="serverIpColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="dnsEvidence" BaseType="self.alertEvidence">
         <Property Name="dnsServerIp" Type="self.ipEvidence" />
@@ -128597,6 +129971,7 @@
       <ComplexType Name="entityMapping" Abstract="true" />
       <ComplexType Name="entityMappingConfiguration">
         <Property Name="accounts" Type="Collection(self.accountEntityMapping)" Nullable="false" />
+        <Property Name="aiAgents" Type="Collection(self.aiAgentEntityMapping)" Nullable="false" />
         <Property Name="amazonResources" Type="Collection(self.amazonResourceEntityMapping)" Nullable="false" />
         <Property Name="azureResources" Type="Collection(self.azureResourceEntityMapping)" Nullable="false" />
         <Property Name="cloudApplications" Type="Collection(self.cloudApplicationEntityMapping)" Nullable="false" />
@@ -128610,8 +129985,10 @@
         <Property Name="mailMessages" Type="Collection(self.mailMessageEntityMapping)" Nullable="false" />
         <Property Name="oAuthApplications" Type="Collection(self.oAuthApplicationEntityMapping)" Nullable="false" />
         <Property Name="processes" Type="Collection(self.processEntityMapping)" Nullable="false" />
+        <Property Name="registryKeys" Type="Collection(self.registryKeyEntityMapping)" Nullable="false" />
         <Property Name="registryValues" Type="Collection(self.registryValueEntityMapping)" Nullable="false" />
         <Property Name="securityGroups" Type="Collection(self.securityGroupEntityMapping)" Nullable="false" />
+        <Property Name="teamsMessages" Type="Collection(self.teamsMessageEntityMapping)" Nullable="false" />
         <Property Name="urls" Type="Collection(self.urlEntityMapping)" Nullable="false" />
       </ComplexType>
       <ComplexType Name="eopSubmissionFeedEntityAuditRecord" BaseType="self.auditData" OpenType="true" />
@@ -128655,6 +130032,9 @@
         <Property Name="signer" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="fileEntityMapping" BaseType="self.entityMapping">
+        <Property Name="deviceIdColumn" Type="Edm.String" />
+        <Property Name="deviceNameColumn" Type="Edm.String" />
+        <Property Name="directoryColumn" Type="Edm.String" />
         <Property Name="nameColumn" Type="Edm.String" />
         <Property Name="sha1Column" Type="Edm.String" />
         <Property Name="sha256Column" Type="Edm.String" />
@@ -128725,7 +130105,13 @@
         <Property Name="webUrl" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="googleCloudResourceEntityMapping" BaseType="self.entityMapping">
-        <Property Name="fullResourceNameColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="fullResourceNameColumn" Type="Edm.String" />
+        <Property Name="locationColumn" Type="Edm.String" />
+        <Property Name="locationTypeColumn" Type="Edm.String" />
+        <Property Name="projectIdColumn" Type="Edm.String" />
+        <Property Name="projectNumberColumn" Type="Edm.String" />
+        <Property Name="resourceNameColumn" Type="Edm.String" />
+        <Property Name="resourceTypeColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="googleCloudResourceEvidence" BaseType="self.alertEvidence">
         <Property Name="fullResourceName" Type="Edm.String" />
@@ -128743,11 +130129,18 @@
       <ComplexType Name="healthcareSignalRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="hostedRpaAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="hostEntityMapping" BaseType="self.entityMapping">
+        <Property Name="azureIdColumn" Type="Edm.String" />
         <Property Name="deviceIdColumn" Type="Edm.String" />
+        <Property Name="deviceIpColumn" Type="Edm.String" />
         <Property Name="dnsDomainColumn" Type="Edm.String" />
+        <Property Name="fullNameColumn" Type="Edm.String" />
+        <Property Name="isDomainJoinedColumn" Type="Edm.String" />
         <Property Name="nameColumn" Type="Edm.String" />
         <Property Name="netBiosNameColumn" Type="Edm.String" />
         <Property Name="ntDomainColumn" Type="Edm.String" />
+        <Property Name="omsAgentIdColumn" Type="Edm.String" />
+        <Property Name="osFamilyColumn" Type="Edm.String" />
+        <Property Name="osVersionColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="hostLogonSessionEvidence" BaseType="self.alertEvidence">
         <Property Name="account" Type="self.userEvidence" />
@@ -129008,7 +130401,11 @@
         <Property Name="upn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="mailboxEntityMapping" BaseType="self.entityMapping">
+        <Property Name="displayNameColumn" Type="Edm.String" />
+        <Property Name="externalDirectoryObjectIdColumn" Type="Edm.String" />
         <Property Name="primaryAddressColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="riskLevelColumn" Type="Edm.String" />
+        <Property Name="upnColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="mailboxEvidence" BaseType="self.alertEvidence">
         <Property Name="displayName" Type="Edm.String" />
@@ -129017,8 +130414,22 @@
         <Property Name="userAccount" Type="self.userAccount" />
       </ComplexType>
       <ComplexType Name="mailClusterEntityMapping" BaseType="self.entityMapping">
-        <Property Name="queryColumn" Type="Edm.String" Nullable="false" />
-        <Property Name="sourceColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="clusterGroupColumn" Type="Edm.String" />
+        <Property Name="clusterQueryEndTimeColumn" Type="Edm.String" />
+        <Property Name="clusterQueryStartTimeColumn" Type="Edm.String" />
+        <Property Name="clusterSourceIdentifierColumn" Type="Edm.String" />
+        <Property Name="clusterSourceTypeColumn" Type="Edm.String" />
+        <Property Name="countByDeliveryLocationColumn" Type="Edm.String" />
+        <Property Name="countByDeliveryStatusColumn" Type="Edm.String" />
+        <Property Name="countByProtectionStatusColumn" Type="Edm.String" />
+        <Property Name="countByThreatTypeColumn" Type="Edm.String" />
+        <Property Name="emailClusterIdColumn" Type="Edm.String" />
+        <Property Name="isVolumeAnomalyColumn" Type="Edm.String" />
+        <Property Name="mailCountColumn" Type="Edm.String" />
+        <Property Name="networkMessageIdsColumn" Type="Edm.String" />
+        <Property Name="queryColumn" Type="Edm.String" />
+        <Property Name="queryTimeColumn" Type="Edm.String" />
+        <Property Name="sourceColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="mailClusterEvidence" BaseType="self.alertEvidence">
         <Property Name="clusterBy" Type="Edm.String" />
@@ -129029,10 +130440,31 @@
         <Property Name="urn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="mailMessageEntityMapping" BaseType="self.entityMapping">
-        <Property Name="networkMessageIdColumn" Type="Edm.String" Nullable="false" />
-        <Property Name="recipientColumn" Type="Edm.String" Nullable="false" />
-        <Property Name="senderColumn" Type="Edm.String" Nullable="false" />
-        <Property Name="subjectColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="antispamDirectionColumn" Type="Edm.String" />
+        <Property Name="bodyFingerprintBin1Column" Type="Edm.String" />
+        <Property Name="bodyFingerprintBin2Column" Type="Edm.String" />
+        <Property Name="bodyFingerprintBin3Column" Type="Edm.String" />
+        <Property Name="bodyFingerprintBin4Column" Type="Edm.String" />
+        <Property Name="bodyFingerprintBin5Column" Type="Edm.String" />
+        <Property Name="deliveryActionColumn" Type="Edm.String" />
+        <Property Name="deliveryLocationColumn" Type="Edm.String" />
+        <Property Name="internetMessageIdColumn" Type="Edm.String" />
+        <Property Name="languageColumn" Type="Edm.String" />
+        <Property Name="networkMessageIdColumn" Type="Edm.String" />
+        <Property Name="p1SenderColumn" Type="Edm.String" />
+        <Property Name="p1SenderDisplayNameColumn" Type="Edm.String" />
+        <Property Name="p1SenderDomainColumn" Type="Edm.String" />
+        <Property Name="p2SenderDisplayNameColumn" Type="Edm.String" />
+        <Property Name="p2SenderDomainColumn" Type="Edm.String" />
+        <Property Name="receivedDateColumn" Type="Edm.String" />
+        <Property Name="recipientColumn" Type="Edm.String" />
+        <Property Name="senderColumn" Type="Edm.String" />
+        <Property Name="senderIpv4Column" Type="Edm.String" />
+        <Property Name="senderIpv6Column" Type="Edm.String" />
+        <Property Name="subjectColumn" Type="Edm.String" />
+        <Property Name="threatDetectionMethodsColumn" Type="Edm.String" />
+        <Property Name="threatsColumn" Type="Edm.String" />
+        <Property Name="urlsColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="mailSubmissionData" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="malwareEvidence" BaseType="self.alertEvidence">
@@ -129157,6 +130589,7 @@
       </ComplexType>
       <ComplexType Name="noisyAlertPolicyAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="oAuthApplicationEntityMapping" BaseType="self.entityMapping">
+        <Property Name="nameColumn" Type="Edm.String" />
         <Property Name="oAuthAppIdColumn" Type="Edm.String" Nullable="false" />
       </ComplexType>
       <ComplexType Name="oauthApplicationEvidence" BaseType="self.alertEvidence">
@@ -129237,6 +130670,10 @@
       <ComplexType Name="privaPrivacyAssessmentOperationRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="privaPrivacyConsentOperationRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="processEntityMapping" BaseType="self.entityMapping">
+        <Property Name="commandLineColumn" Type="Edm.String" />
+        <Property Name="createdDateTimeColumn" Type="Edm.String" />
+        <Property Name="elevationTokenColumn" Type="Edm.String" />
+        <Property Name="idColumn" Type="Edm.String" />
         <Property Name="sha1Column" Type="Edm.String" />
         <Property Name="sha256Column" Type="Edm.String" />
       </ComplexType>
@@ -129291,13 +130728,19 @@
         <Property Name="minWords" Type="Edm.Int32" />
         <Property Name="similarityThreshold" Type="Edm.Int32" />
       </ComplexType>
+      <ComplexType Name="registryKeyEntityMapping" BaseType="self.entityMapping">
+        <Property Name="hiveColumn" Type="Edm.String" />
+        <Property Name="keyColumn" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="registryKeyEvidence" BaseType="self.alertEvidence">
         <Property Name="registryHive" Type="Edm.String" />
         <Property Name="registryKey" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="registryValueEntityMapping" BaseType="self.entityMapping">
-        <Property Name="keyColumn" Type="Edm.String" Nullable="false" />
-        <Property Name="valueNameColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="keyColumn" Type="Edm.String" />
+        <Property Name="valueColumn" Type="Edm.String" />
+        <Property Name="valueNameColumn" Type="Edm.String" />
+        <Property Name="valueTypeColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="registryValueEvidence" BaseType="self.alertEvidence">
         <Property Name="mdeDeviceId" Type="Edm.String" />
@@ -129531,6 +130974,15 @@
       <ComplexType Name="teamsEvalDataHubDataAccessAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="teamsEvalDataHubPermissionChangeAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="teamsHealthcareAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="teamsMessageEntityMapping" BaseType="self.entityMapping">
+        <Property Name="deliveryActionColumn" Type="Edm.String" />
+        <Property Name="deliveryLocationColumn" Type="Edm.String" />
+        <Property Name="messageIdColumn" Type="Edm.String" />
+        <Property Name="senderFromAddressColumn" Type="Edm.String" />
+        <Property Name="subjectColumn" Type="Edm.String" />
+        <Property Name="teamsMessageSourceIdColumn" Type="Edm.String" />
+        <Property Name="threadIdColumn" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="teamsMessageEvidence" BaseType="self.alertEvidence">
         <Property Name="campaignId" Type="Edm.String" />
         <Property Name="channelId" Type="Edm.String" />
@@ -129829,7 +131281,9 @@
       <EntityType Name="autoAuditingConfiguration" BaseType="graph.entity">
         <Property Name="isAutomatic" Type="Edm.Boolean" Nullable="false" />
       </EntityType>
-      <EntityType Name="automationRoot" BaseType="graph.entity" />
+      <EntityType Name="automationRoot" BaseType="graph.entity">
+        <NavigationProperty Name="rules" Type="Collection(securityAutomation.rule)" ContainsTarget="true" />
+      </EntityType>
       <EntityType Name="case" BaseType="graph.entity" Abstract="true">
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="description" Type="Edm.String" />
@@ -131034,6 +132488,340 @@
         <ReturnType Type="Collection(self.ediscoveryFile)" />
       </Function>
     </Schema>
+    <Schema Namespace="microsoft.graph.security.automation" Alias="securityAutomation" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EnumType Name="actionProviderType">
+        <Member Name="microsoft" Value="0" />
+        <Member Name="unknownFutureValue" Value="1" />
+      </EnumType>
+      <EnumType Name="actionType">
+        <Member Name="unknown" Value="0" />
+        <Member Name="runPlaybook" Value="1" />
+        <Member Name="updateAlert" Value="2" />
+        <Member Name="sendCaseEmail" Value="3" />
+        <Member Name="updateCase" Value="4" />
+        <Member Name="createCaseTasks" Value="5" />
+        <Member Name="unknownFutureValue" Value="6" />
+      </EnumType>
+      <EnumType Name="booleanConditionOperator">
+        <Member Name="and" Value="0" />
+        <Member Name="or" Value="1" />
+        <Member Name="unknownFutureValue" Value="2" />
+      </EnumType>
+      <EnumType Name="caseClassification">
+        <Member Name="unknown" Value="0" />
+        <Member Name="falsePositive" Value="1" />
+        <Member Name="truePositive" Value="2" />
+        <Member Name="informationalExpectedActivity" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
+      </EnumType>
+      <EnumType Name="caseDetermination">
+        <Member Name="unknown" Value="0" />
+        <Member Name="apt" Value="1" />
+        <Member Name="malware" Value="2" />
+        <Member Name="securityPersonnel" Value="3" />
+        <Member Name="securityTesting" Value="4" />
+        <Member Name="unwantedSoftware" Value="5" />
+        <Member Name="other" Value="6" />
+        <Member Name="multiStagedAttack" Value="7" />
+        <Member Name="compromisedAccount" Value="8" />
+        <Member Name="phishing" Value="9" />
+        <Member Name="maliciousUserActivity" Value="10" />
+        <Member Name="notMalicious" Value="11" />
+        <Member Name="notEnoughDataToValidate" Value="12" />
+        <Member Name="confirmedActivity" Value="13" />
+        <Member Name="lineOfBusinessApplication" Value="14" />
+        <Member Name="unknownFutureValue" Value="15" />
+      </EnumType>
+      <EnumType Name="casePriority">
+        <Member Name="veryLow" Value="0" />
+        <Member Name="low" Value="1" />
+        <Member Name="medium" Value="2" />
+        <Member Name="high" Value="3" />
+        <Member Name="critical" Value="4" />
+        <Member Name="unknownFutureValue" Value="5" />
+      </EnumType>
+      <EnumType Name="caseSeverity">
+        <Member Name="informational" Value="0" />
+        <Member Name="low" Value="1" />
+        <Member Name="medium" Value="2" />
+        <Member Name="high" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
+      </EnumType>
+      <EnumType Name="caseTaskPriority">
+        <Member Name="low" Value="0" />
+        <Member Name="medium" Value="1" />
+        <Member Name="high" Value="2" />
+        <Member Name="unknownFutureValue" Value="3" />
+      </EnumType>
+      <EnumType Name="caseTaskStatus">
+        <Member Name="new" Value="0" />
+        <Member Name="inProgress" Value="1" />
+        <Member Name="failed" Value="2" />
+        <Member Name="partiallyCompleted" Value="3" />
+        <Member Name="skipped" Value="4" />
+        <Member Name="completed" Value="5" />
+        <Member Name="unknownFutureValue" Value="6" />
+      </EnumType>
+      <EnumType Name="clientInfoType">
+        <Member Name="user" Value="0" />
+        <Member Name="application" Value="1" />
+        <Member Name="group" Value="2" />
+        <Member Name="unknown" Value="3" />
+        <Member Name="unknownFutureValue" Value="4" />
+      </EnumType>
+      <EnumType Name="conditionOperator">
+        <Member Name="is" Value="0" />
+        <Member Name="isNot" Value="1" />
+        <Member Name="contains" Value="2" />
+        <Member Name="doesNotContain" Value="3" />
+        <Member Name="isAnyOf" Value="4" />
+        <Member Name="isNoneOf" Value="5" />
+        <Member Name="isBefore" Value="6" />
+        <Member Name="isAfter" Value="7" />
+        <Member Name="startsWith" Value="8" />
+        <Member Name="doesNotStartWith" Value="9" />
+        <Member Name="endsWith" Value="10" />
+        <Member Name="doesNotEndWith" Value="11" />
+        <Member Name="unknownFutureValue" Value="12" />
+      </EnumType>
+      <EnumType Name="propertyArrayChangedChangeType">
+        <Member Name="added" Value="0" />
+        <Member Name="unknownFutureValue" Value="1" />
+      </EnumType>
+      <EnumType Name="propertyChangedConditionChangeType">
+        <Member Name="changed" Value="0" />
+        <Member Name="changedFrom" Value="1" />
+        <Member Name="changedTo" Value="2" />
+        <Member Name="unknownFutureValue" Value="3" />
+      </EnumType>
+      <EnumType Name="propertyConditionSupportedProperty">
+        <Member Name="alertTitle" Value="0" />
+        <Member Name="alertSeverity" Value="1" />
+        <Member Name="alertStatus" Value="2" />
+        <Member Name="alertProductName" Value="3" />
+        <Member Name="alertCustomDetectionName" Value="4" />
+        <Member Name="alertAnalyticRuleId" Value="5" />
+        <Member Name="caseType" Value="6" />
+        <Member Name="caseDisplayName" Value="7" />
+        <Member Name="caseDescription" Value="8" />
+        <Member Name="caseClosingNotes" Value="9" />
+        <Member Name="caseAssignedTo" Value="10" />
+        <Member Name="casePriority" Value="11" />
+        <Member Name="caseStatus" Value="12" />
+        <Member Name="caseDueDate" Value="13" />
+        <Member Name="caseSlaPolicyDictionary" Value="14" />
+        <Member Name="caseCustomField" Value="15" />
+        <Member Name="caseIncidentTags" Value="16" />
+        <Member Name="caseIncidentCategories" Value="17" />
+        <Member Name="caseIncidentRelatedAnalyticRuleIds" Value="18" />
+        <Member Name="caseIncidentLastModifiedBy" Value="19" />
+        <Member Name="caseIncidentSeverity" Value="20" />
+        <Member Name="caseIncidentCustomDetectionRuleIds" Value="21" />
+        <Member Name="caseAlertTitle" Value="22" />
+        <Member Name="caseAlertProductName" Value="23" />
+        <Member Name="caseEvidenceUserAadTenantId" Value="24" />
+        <Member Name="caseEvidenceUserAzureAdUserId" Value="25" />
+        <Member Name="caseEvidenceUserAccountName" Value="26" />
+        <Member Name="caseEvidenceUserDomainName" Value="27" />
+        <Member Name="caseEvidenceUserUserPuid" Value="28" />
+        <Member Name="caseEvidenceUserUserSid" Value="29" />
+        <Member Name="caseEvidenceUserActiveDirectoryObjectGuid" Value="30" />
+        <Member Name="caseEvidenceUserUserPrincipalName" Value="31" />
+        <Member Name="caseEvidenceAzureResourceResourceId" Value="32" />
+        <Member Name="caseEvidenceAzureResourceSubscriptionId" Value="33" />
+        <Member Name="caseEvidenceCloudApplicationAppId" Value="34" />
+        <Member Name="caseEvidenceCloudApplicationDisplayName" Value="35" />
+        <Member Name="caseEvidenceDnsDomainName" Value="36" />
+        <Member Name="caseEvidenceFileFilePath" Value="37" />
+        <Member Name="caseEvidenceFileFileName" Value="38" />
+        <Member Name="caseEvidenceFileHashValue" Value="39" />
+        <Member Name="caseEvidenceDeviceAzureAdDeviceId" Value="40" />
+        <Member Name="caseEvidenceDeviceHostName" Value="41" />
+        <Member Name="caseEvidenceDeviceNTDomain" Value="42" />
+        <Member Name="caseEvidenceDeviceVersion" Value="43" />
+        <Member Name="caseEvidenceIoTDeviceDeviceId" Value="44" />
+        <Member Name="caseEvidenceIoTDeviceDeviceName" Value="45" />
+        <Member Name="caseEvidenceIoTDeviceDeviceType" Value="46" />
+        <Member Name="caseEvidenceIoTDeviceManufacturer" Value="47" />
+        <Member Name="caseEvidenceIoTDeviceModel" Value="48" />
+        <Member Name="caseEvidenceIoTDeviceOperatingSystem" Value="49" />
+        <Member Name="caseEvidenceIpIpAddress" Value="50" />
+        <Member Name="caseEvidenceMailboxDisplayName" Value="51" />
+        <Member Name="caseEvidenceMailboxPrimaryAddress" Value="52" />
+        <Member Name="caseEvidenceMailboxUpn" Value="53" />
+        <Member Name="caseEvidenceAnalyzedMessageDeliveryAction" Value="54" />
+        <Member Name="caseEvidenceAnalyzedMessageDeliveryLocation" Value="55" />
+        <Member Name="caseEvidenceAnalyzedMessageRecipientEmailAddress" Value="56" />
+        <Member Name="caseEvidenceAnalyzedMessageSenderIp" Value="57" />
+        <Member Name="caseEvidenceAnalyzedMessageSubject" Value="58" />
+        <Member Name="caseEvidenceAnalyzedMessageP1Sender" Value="59" />
+        <Member Name="caseEvidenceAnalyzedMessageP2Sender" Value="60" />
+        <Member Name="caseEvidenceMalwareCategory" Value="61" />
+        <Member Name="caseEvidenceMalwareName" Value="62" />
+        <Member Name="caseEvidenceProcessProcessCommandLine" Value="63" />
+        <Member Name="caseEvidenceProcessProcessId" Value="64" />
+        <Member Name="caseEvidenceRegistryKeyRegistryKey" Value="65" />
+        <Member Name="caseEvidenceRegistryValueRegistryValue" Value="66" />
+        <Member Name="caseEvidenceUrlUrl" Value="67" />
+        <Member Name="caseIncidentClassification" Value="68" />
+        <Member Name="unknownFutureValue" Value="69" />
+      </EnumType>
+      <EnumType Name="resourceType">
+        <Member Name="alert" Value="0" />
+        <Member Name="case" Value="1" />
+        <Member Name="unknownFutureValue" Value="2" />
+      </EnumType>
+      <EnumType Name="triggerEventType">
+        <Member Name="created" Value="0" />
+        <Member Name="updated" Value="1" />
+        <Member Name="unknownFutureValue" Value="2" />
+      </EnumType>
+      <EnumType Name="updateAlertClassification">
+        <Member Name="falsePositive" Value="0" />
+        <Member Name="truePositive" Value="1" />
+        <Member Name="informationalExpectedActivity" Value="2" />
+        <Member Name="unknownFutureValue" Value="3" />
+      </EnumType>
+      <EnumType Name="updateAlertDetermination">
+        <Member Name="malware" Value="0" />
+        <Member Name="securityTesting" Value="1" />
+        <Member Name="unwantedSoftware" Value="2" />
+        <Member Name="other" Value="3" />
+        <Member Name="multiStagedAttack" Value="4" />
+        <Member Name="compromisedAccount" Value="5" />
+        <Member Name="phishing" Value="6" />
+        <Member Name="maliciousUserActivity" Value="7" />
+        <Member Name="notMalicious" Value="8" />
+        <Member Name="notEnoughDataToValidate" Value="9" />
+        <Member Name="confirmedActivity" Value="10" />
+        <Member Name="lineOfBusinessApplication" Value="11" />
+        <Member Name="unknownFutureValue" Value="12" />
+      </EnumType>
+      <EnumType Name="updateAlertStatus">
+        <Member Name="new" Value="0" />
+        <Member Name="inProgress" Value="1" />
+        <Member Name="resolved" Value="2" />
+        <Member Name="unknownFutureValue" Value="3" />
+      </EnumType>
+      <ComplexType Name="actionRequestPayload" Abstract="true" />
+      <ComplexType Name="caseTask">
+        <Property Name="assignedTo" Type="Edm.String" />
+        <Property Name="closingNotes" Type="Edm.String" />
+        <Property Name="description" Type="Edm.String" />
+        <Property Name="displayName" Type="Edm.String" Nullable="false" />
+        <Property Name="dueDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="priority" Type="securityAutomation.caseTaskPriority" Nullable="false" />
+        <Property Name="status" Type="securityAutomation.caseTaskStatus" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="clientInfo">
+        <Property Name="clientInfoType" Type="securityAutomation.clientInfoType" Nullable="false" />
+        <Property Name="email" Type="Edm.String" />
+        <Property Name="name" Type="Edm.String" />
+        <Property Name="objectId" Type="Edm.Guid" />
+        <Property Name="userPrincipalName" Type="Edm.String" />
+      </ComplexType>
+      <ComplexType Name="createCaseTasksActionPayload" BaseType="securityAutomation.actionRequestPayload">
+        <Property Name="tasks" Type="Collection(securityAutomation.caseTask)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="customField" Abstract="true">
+        <Property Name="fieldId" Type="Edm.Guid" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="customFieldDateTime" BaseType="securityAutomation.customField">
+        <Property Name="valueDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="customFieldNumber" BaseType="securityAutomation.customField">
+        <Property Name="value" Type="Edm.Int32" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="customFieldOptions" BaseType="securityAutomation.customField">
+        <Property Name="values" Type="Collection(Edm.String)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="customFieldString" BaseType="securityAutomation.customField">
+        <Property Name="value" Type="Edm.String" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="groupCondition" BaseType="securityAutomation.ruleCondition">
+        <Property Name="innerConditions" Type="Collection(securityAutomation.ruleCondition)" Nullable="false" />
+        <Property Name="operator" Type="securityAutomation.booleanConditionOperator" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="propertyArrayChangedCondition" BaseType="securityAutomation.propertyConditionBase">
+        <Property Name="changeType" Type="securityAutomation.propertyArrayChangedChangeType" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="propertyArrayCondition" BaseType="securityAutomation.propertyConditionBase">
+        <Property Name="propertyValues" Type="Collection(Edm.String)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="propertyChangedCondition" BaseType="securityAutomation.propertyConditionBase">
+        <Property Name="changeType" Type="securityAutomation.propertyChangedConditionChangeType" Nullable="false" />
+        <Property Name="propertyValues" Type="Collection(Edm.String)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="propertyCondition" BaseType="securityAutomation.propertyConditionBase">
+        <Property Name="propertyValues" Type="Collection(Edm.String)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="propertyConditionBase" BaseType="securityAutomation.ruleCondition" Abstract="true">
+        <Property Name="operator" Type="securityAutomation.conditionOperator" Nullable="false" />
+        <Property Name="property" Type="securityAutomation.propertyConditionSupportedProperty" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="propertyDynamicChangedCondition" BaseType="securityAutomation.propertyConditionBase">
+        <Property Name="changeType" Type="securityAutomation.propertyChangedConditionChangeType" Nullable="false" />
+        <Property Name="propertyPath" Type="Edm.String" Nullable="false" />
+        <Property Name="propertyValues" Type="Collection(Edm.String)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="propertyDynamicCondition" BaseType="securityAutomation.propertyConditionBase">
+        <Property Name="propertyPath" Type="Edm.String" Nullable="false" />
+        <Property Name="propertyValues" Type="Collection(Edm.String)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="ruleAction">
+        <Property Name="actionProviderType" Type="securityAutomation.actionProviderType" Nullable="false" />
+        <Property Name="actionRequestPayload" Type="securityAutomation.actionRequestPayload" Nullable="false" />
+        <Property Name="actionType" Type="securityAutomation.actionType" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="ruleCondition" Abstract="true" />
+      <ComplexType Name="ruleTrigger">
+        <Property Name="expirationDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="isEnabled" Type="Edm.Boolean" Nullable="false" />
+        <Property Name="triggersOn" Type="securityAutomation.resourceType" Nullable="false" />
+        <Property Name="triggersWhen" Type="securityAutomation.triggerEventType" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="runPlaybookActionPayload" BaseType="securityAutomation.actionRequestPayload">
+        <Property Name="playbookId" Type="Edm.String" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="sendCaseEmailActionPayload" BaseType="securityAutomation.actionRequestPayload">
+        <Property Name="recipients" Type="Collection(Edm.String)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="updateAlertActionPayload" BaseType="securityAutomation.actionRequestPayload">
+        <Property Name="assignedTo" Type="Edm.String" />
+        <Property Name="classification" Type="securityAutomation.updateAlertClassification" Nullable="false" />
+        <Property Name="determination" Type="securityAutomation.updateAlertDetermination" Nullable="false" />
+        <Property Name="status" Type="securityAutomation.updateAlertStatus" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="updateCaseActionPayload" BaseType="securityAutomation.actionRequestPayload">
+        <Property Name="assignedTo" Type="Edm.String" />
+        <Property Name="caseStatusId" Type="Edm.String" />
+        <Property Name="classification" Type="securityAutomation.caseClassification" />
+        <Property Name="closingNotes" Type="Edm.String" />
+        <Property Name="customFields" Type="Collection(securityAutomation.customField)" Nullable="false" />
+        <Property Name="description" Type="Edm.String" />
+        <Property Name="determination" Type="securityAutomation.caseDetermination" />
+        <Property Name="displayName" Type="Edm.String" />
+        <Property Name="dueDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="emailNotificationRecipients" Type="Collection(Edm.String)" Nullable="false" />
+        <Property Name="priority" Type="securityAutomation.casePriority" />
+        <Property Name="severity" Type="securityAutomation.caseSeverity" />
+        <Property Name="summary" Type="Edm.String" />
+        <Property Name="tags" Type="Collection(Edm.String)" Nullable="false" />
+      </ComplexType>
+      <EntityType Name="rule" BaseType="graph.entity">
+        <Property Name="action" Type="securityAutomation.ruleAction" Nullable="false" />
+        <Property Name="conditions" Type="securityAutomation.ruleCondition" />
+        <Property Name="createdBy" Type="securityAutomation.clientInfo" Nullable="false" />
+        <Property Name="createdDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
+        <Property Name="displayName" Type="Edm.String" Nullable="false" />
+        <Property Name="eTag" Type="Edm.String" />
+        <Property Name="lastModifiedBy" Type="securityAutomation.clientInfo" Nullable="false" />
+        <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
+        <Property Name="scopes" Type="Collection(Edm.String)" Nullable="false" />
+        <Property Name="tenantId" Type="Edm.String" Nullable="false" />
+        <Property Name="trigger" Type="securityAutomation.ruleTrigger" Nullable="false" />
+      </EntityType>
+    </Schema>
     <Schema Namespace="microsoft.graph.security.caseManagement" Alias="caseManagement" xmlns="http://docs.oasis-open.org/odata/ns/edm">
       <EnumType Name="attachmentOriginType">
         <Member Name="case" Value="0" />
@@ -131494,6 +133282,26 @@
         <Member Name="azureDevOps" Value="1" />
         <Member Name="unknownFutureValue" Value="2" />
       </EnumType>
+      <ComplexType Name="contentAuthor">
+        <Property Name="displayName" Type="Edm.String" />
+        <Property Name="email" Type="Edm.String" />
+        <Property Name="link" Type="Edm.String" />
+      </ComplexType>
+      <ComplexType Name="contentCategories">
+        <Property Name="domains" Type="Collection(Edm.String)" Nullable="false" />
+        <Property Name="verticals" Type="Collection(Edm.String)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="contentPackageSource">
+        <Property Name="displayName" Type="Edm.String" />
+        <Property Name="kind" Type="Edm.String" />
+        <Property Name="sourceId" Type="Edm.String" />
+      </ComplexType>
+      <ComplexType Name="contentSupport">
+        <Property Name="displayName" Type="Edm.String" />
+        <Property Name="email" Type="Edm.String" />
+        <Property Name="link" Type="Edm.String" />
+        <Property Name="tier" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="deploymentIdentity" Abstract="true" />
       <ComplexType Name="deploymentScope">
         <Property Name="id" Type="Edm.String" Nullable="false" />
@@ -131567,6 +133375,18 @@
         <Property Name="lastModifiedByType" Type="Edm.String" />
         <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
       </ComplexType>
+      <EntityType Name="contentItem" BaseType="graph.entity">
+        <Property Name="contentProductId" Type="Edm.String" Nullable="false" />
+        <Property Name="dependencies" Type="graph.Json" />
+        <Property Name="description" Type="Edm.String" />
+        <Property Name="displayName" Type="Edm.String" />
+        <Property Name="isDeprecated" Type="Edm.Boolean" Nullable="false" />
+        <Property Name="kind" Type="Edm.String" Nullable="false" />
+        <Property Name="mainTemplate" Type="graph.Json" />
+        <Property Name="packageId" Type="Edm.String" Nullable="false" />
+        <Property Name="packageVersion" Type="Edm.String" Nullable="false" />
+        <Property Name="version" Type="Edm.String" Nullable="false" />
+      </EntityType>
       <EntityType Name="contentManagementRepository" BaseType="graph.entity">
         <Property Name="contentTypes" Type="Collection(securityContentManagement.repositoryContentType)" Nullable="false" />
         <Property Name="deploymentIdentity" Type="securityContentManagement.deploymentIdentity" />
@@ -131580,6 +133400,52 @@
         <Property Name="sourceLocation" Type="securityContentManagement.repositorySettings" Nullable="false" />
         <Property Name="systemData" Type="securityContentManagement.systemData" />
         <Property Name="workloadIdentityFederation" Type="securityContentManagement.repositoryWorkloadIdentityFederation" />
+      </EntityType>
+      <EntityType Name="contentPackage" BaseType="securityContentManagement.contentPackageBase">
+        <Property Name="dependencies" Type="graph.Json" />
+        <Property Name="displayName" Type="Edm.String" Nullable="false" />
+        <Property Name="firstPublishDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="isDeprecated" Type="Edm.Boolean" Nullable="false" />
+        <Property Name="isFeatured" Type="Edm.Boolean" Nullable="false" />
+        <Property Name="isNew" Type="Edm.Boolean" Nullable="false" />
+        <Property Name="isPreview" Type="Edm.Boolean" Nullable="false" />
+        <Property Name="kind" Type="Edm.String" />
+        <Property Name="lastPublishDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="mainTemplate" Type="graph.Json" />
+        <Property Name="migratedToPackageId" Type="Edm.String" />
+        <Property Name="source" Type="securityContentManagement.contentPackageSource" />
+        <Property Name="version" Type="Edm.String" Nullable="false" />
+        <NavigationProperty Name="contents" Type="Collection(securityContentManagement.contentItem)" ContainsTarget="true" />
+      </EntityType>
+      <EntityType Name="contentPackageBase" BaseType="graph.entity" Abstract="true">
+        <Property Name="author" Type="securityContentManagement.contentAuthor" />
+        <Property Name="categories" Type="securityContentManagement.contentCategories" />
+        <Property Name="contentProductId" Type="Edm.String" Nullable="false" />
+        <Property Name="description" Type="Edm.String" />
+        <Property Name="descriptionHtml" Type="Edm.String" />
+        <Property Name="icon" Type="Edm.String" />
+        <Property Name="providers" Type="Collection(Edm.String)" Nullable="false" />
+        <Property Name="publisherDisplayName" Type="Edm.String" />
+        <Property Name="support" Type="securityContentManagement.contentSupport" />
+      </EntityType>
+      <EntityType Name="installedContentItem" BaseType="graph.entity">
+        <Property Name="contentProductId" Type="Edm.String" Nullable="false" />
+        <Property Name="installedDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="kind" Type="Edm.String" Nullable="false" />
+        <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="packageId" Type="Edm.String" Nullable="false" />
+        <Property Name="packageVersion" Type="Edm.String" Nullable="false" />
+        <Property Name="version" Type="Edm.String" Nullable="false" />
+      </EntityType>
+      <EntityType Name="installedContentPackage" BaseType="securityContentManagement.contentPackageBase">
+        <Property Name="dependencies" Type="graph.Json" />
+        <Property Name="displayName" Type="Edm.String" />
+        <Property Name="installedDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
+        <Property Name="mainTemplate" Type="graph.Json" />
+        <Property Name="source" Type="securityContentManagement.contentPackageSource" />
+        <Property Name="version" Type="Edm.String" Nullable="false" />
+        <NavigationProperty Name="contents" Type="Collection(securityContentManagement.installedContentItem)" ContainsTarget="true" />
       </EntityType>
       <Action Name="connect" IsBound="true">
         <Parameter Name="bindingParameter" Type="Collection(securityContentManagement.contentManagementRepository)" />
