@@ -1795,18 +1795,6 @@
         <Member Name="unknownFutureValue" Value="3" />
         <Member Name="warning" Value="4" />
       </EnumType>
-      <EnumType Name="cloudPcDeviceImageStatusDetails">
-        <Member Name="internalServerError" Value="0" />
-        <Member Name="sourceImageNotFound" Value="1" />
-        <Member Name="osVersionNotSupported" Value="2" />
-        <Member Name="sourceImageInvalid" Value="3" />
-        <Member Name="sourceImageNotGeneralized" Value="4" />
-        <Member Name="unknownFutureValue" Value="5" />
-        <Member Name="vmAlreadyAzureAdjoined" Value="6" />
-        <Member Name="paidSourceImageNotSupport" Value="7" />
-        <Member Name="sourceImageNotSupportCustomizeVMName" Value="8" />
-        <Member Name="sourceImageSizeExceedsLimitation" Value="9" />
-      </EnumType>
       <EnumType Name="cloudPcDisasterRecoveryCapabilityType">
         <Member Name="none" Value="0" />
         <Member Name="failover" Value="1" />
@@ -12051,7 +12039,6 @@
       <ComplexType Name="cloudPcSourceDeviceImage">
         <Property Name="category" Type="graph.cloudPcSourceImageCategory" Nullable="false" />
         <Property Name="displayName" Type="Edm.String" />
-        <Property Name="id" Type="Edm.String" />
         <Property Name="resourceId" Type="Edm.String" Nullable="false" />
         <Property Name="subscriptionDisplayName" Type="Edm.String" />
         <Property Name="subscriptionId" Type="Edm.String" />
@@ -21420,6 +21407,7 @@
         <Property Name="eventDetail" Type="graph.eventMessageDetail" />
         <Property Name="from" Type="graph.chatMessageFromIdentitySet" />
         <Property Name="importance" Type="graph.chatMessageImportance" Nullable="false" />
+        <Property Name="isSharedInMainConversation" Type="Edm.Boolean" />
         <Property Name="lastEditedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="locale" Type="Edm.String" Nullable="false" />
@@ -21697,7 +21685,6 @@
         <Property Name="sizeInGB" Type="Edm.Int32" />
         <Property Name="sourceImageResourceId" Type="Edm.String" />
         <Property Name="status" Type="graph.cloudPcDeviceImageStatus" />
-        <Property Name="statusDetails" Type="graph.cloudPcDeviceImageStatusDetails" />
         <Property Name="version" Type="Edm.String" />
       </EntityType>
       <EntityType Name="cloudPcExportJob" BaseType="graph.entity">
@@ -21720,16 +21707,10 @@
         <Property Name="displayName" Type="Edm.String" />
         <Property Name="endDate" Type="Edm.Date" />
         <Property Name="expirationDate" Type="Edm.Date" />
-        <Property Name="offer" Type="Edm.String" />
-        <Property Name="offerDisplayName" Type="Edm.String" />
         <Property Name="offerName" Type="Edm.String" />
         <Property Name="osVersionNumber" Type="Edm.String" />
-        <Property Name="publisher" Type="Edm.String" />
         <Property Name="publisherName" Type="Edm.String" />
-        <Property Name="recommendedSku" Type="Edm.String" />
         <Property Name="sizeInGB" Type="Edm.Int32" />
-        <Property Name="sku" Type="Edm.String" />
-        <Property Name="skuDisplayName" Type="Edm.String" />
         <Property Name="skuName" Type="Edm.String" />
         <Property Name="startDate" Type="Edm.Date" />
         <Property Name="status" Type="graph.cloudPcGalleryImageStatus" />
@@ -23910,6 +23891,7 @@
         <NavigationProperty Name="publicKeyInfrastructure" Type="graph.publicKeyInfrastructureRoot" ContainsTarget="true" />
         <NavigationProperty Name="recommendations" Type="Collection(graph.recommendation)" ContainsTarget="true" />
         <NavigationProperty Name="recovery" Type="entraRecoveryServices.recovery" ContainsTarget="true" />
+        <NavigationProperty Name="remoteTenantGroups" Type="Collection(graph.remoteTenantGroup)" ContainsTarget="true" />
         <NavigationProperty Name="subscriptions" Type="Collection(graph.companySubscription)" ContainsTarget="true" />
         <NavigationProperty Name="tenantGovernance" Type="graph.tenantGovernance" ContainsTarget="true" />
       </EntityType>
@@ -28648,6 +28630,13 @@
         <NavigationProperty Name="approvedClientApps" Type="Collection(graph.approvedClientApp)" ContainsTarget="true" />
         <NavigationProperty Name="targetDeviceGroups" Type="Collection(graph.targetDeviceGroup)" ContainsTarget="true" />
       </EntityType>
+      <EntityType Name="remoteTenantGroup" BaseType="graph.directoryObject">
+        <Property Name="remoteGroupDisplayName" Type="Edm.String" />
+        <Property Name="remoteGroupId" Type="Edm.Guid" />
+        <Property Name="remoteTenantDisplayName" Type="Edm.String" />
+        <Property Name="remoteTenantId" Type="Edm.Guid" />
+        <Property Name="remoteTenantPrimaryDomain" Type="Edm.String" />
+      </EntityType>
       <EntityType Name="reportRoot">
         <NavigationProperty Name="applicationSignInDetailedSummary" Type="Collection(graph.applicationSignInDetailedSummary)" ContainsTarget="true" />
         <NavigationProperty Name="authenticationMethods" Type="graph.authenticationMethodsRoot" ContainsTarget="true" />
@@ -28941,10 +28930,12 @@
         <NavigationProperty Name="incidents" Type="Collection(self.incident)" ContainsTarget="true" />
         <NavigationProperty Name="labels" Type="self.labelsRoot" ContainsTarget="true" />
         <NavigationProperty Name="partner" Type="microsoft.graph.partner.security.partnerSecurity" ContainsTarget="true" />
+        <NavigationProperty Name="rules" Type="self.rulesRoot" ContainsTarget="true" />
         <NavigationProperty Name="secureScoreControlProfiles" Type="Collection(graph.secureScoreControlProfile)" ContainsTarget="true" />
         <NavigationProperty Name="secureScores" Type="Collection(graph.secureScore)" ContainsTarget="true" />
         <NavigationProperty Name="triggers" Type="self.triggersRoot" ContainsTarget="true" />
         <NavigationProperty Name="triggerTypes" Type="self.triggerTypesRoot" ContainsTarget="true" />
+        <NavigationProperty Name="workbooks" Type="Collection(self.workbook)" ContainsTarget="true" />
       </EntityType>
       <EntityType Name="securityBaselineCategoryStateSummary" BaseType="graph.securityBaselineStateSummary">
         <Property Name="displayName" Type="Edm.String" />
@@ -51990,32 +51981,17 @@
           </Collection>
         </Annotation>
       </Annotations>
-      <Annotations Target="microsoft.graph.cloudPcDeviceImage/statusDetails">
+      <Annotations Target="microsoft.graph.cloudPcDisasterRecoveryReportName/crossRegionDisasterRecoveryReport">
         <Annotation Term="Org.OData.Core.V1.Revisions">
           <Collection>
             <Record>
-              <PropertyValue Property="Date" Date="2023-10-11" />
-              <PropertyValue Property="Description" String="Starting from December 7, 2026, this property will no longer be supported and will be marked as deprecated. Please use errorCode instead." />
+              <PropertyValue Property="Date" Date="2026-11-09" />
+              <PropertyValue Property="Description" String="The crossRegionDisasterRecoveryReport member of cloudPcDisasterRecoveryReportName is deprecated and will no longer be supported starting February 16, 2027. Please use disasterRecoveryReport instead." />
               <PropertyValue Property="Kind">
                 <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
               </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2026-12-07" />
-              <PropertyValue Property="Version" String="2023-10/statusDetails" />
-            </Record>
-          </Collection>
-        </Annotation>
-      </Annotations>
-      <Annotations Target="microsoft.graph.cloudPcDeviceImageStatusDetails">
-        <Annotation Term="Org.OData.Core.V1.Revisions">
-          <Collection>
-            <Record>
-              <PropertyValue Property="Date" Date="2023-10-11" />
-              <PropertyValue Property="Description" String="Starting from December 7, 2026, this enumeration will no longer be supported and will be marked as deprecated. Please use cloudPcDeviceImageErrorCode instead." />
-              <PropertyValue Property="Kind">
-                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
-              </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2026-12-07" />
-              <PropertyValue Property="Version" String="2023-10/cloudPcDeviceImageStatusDetails" />
+              <PropertyValue Property="RemovalDate" Date="2027-02-16" />
+              <PropertyValue Property="Version" String="2026-11/crossRegionDisasterRecoveryReport" />
             </Record>
           </Collection>
         </Annotation>
@@ -52031,96 +52007,6 @@
               </PropertyValue>
               <PropertyValue Property="RemovalDate" Date="2024-01-31" />
               <PropertyValue Property="Version" String="2023-10/type" />
-            </Record>
-          </Collection>
-        </Annotation>
-      </Annotations>
-      <Annotations Target="microsoft.graph.cloudPcGalleryImage/offer">
-        <Annotation Term="Org.OData.Core.V1.Revisions">
-          <Collection>
-            <Record>
-              <PropertyValue Property="Date" Date="2023-10-11" />
-              <PropertyValue Property="Description" String="Starting from December 7, 2026, this property will no longer be supported and will be marked as deprecated. Please use offerName instead." />
-              <PropertyValue Property="Kind">
-                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
-              </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2026-12-07" />
-              <PropertyValue Property="Version" String="2023-10/offer" />
-            </Record>
-          </Collection>
-        </Annotation>
-      </Annotations>
-      <Annotations Target="microsoft.graph.cloudPcGalleryImage/offerDisplayName">
-        <Annotation Term="Org.OData.Core.V1.Revisions">
-          <Collection>
-            <Record>
-              <PropertyValue Property="Date" Date="2023-10-11" />
-              <PropertyValue Property="Description" String="Starting from December 7, 2026, offerDisplayName property will no longer be supported and will be marked as deprecated. This property will not be included as part of the API response. Please use displayName instead." />
-              <PropertyValue Property="Kind">
-                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
-              </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2026-12-07" />
-              <PropertyValue Property="Version" String="2023-10/offerDisplayName" />
-            </Record>
-          </Collection>
-        </Annotation>
-      </Annotations>
-      <Annotations Target="microsoft.graph.cloudPcGalleryImage/publisher">
-        <Annotation Term="Org.OData.Core.V1.Revisions">
-          <Collection>
-            <Record>
-              <PropertyValue Property="Date" Date="2023-10-11" />
-              <PropertyValue Property="Description" String="Starting from December 7, 2026, this property will no longer be supported and will be marked as deprecated. Please use publisherName instead." />
-              <PropertyValue Property="Kind">
-                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
-              </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2026-12-07" />
-              <PropertyValue Property="Version" String="2023-10/publisher" />
-            </Record>
-          </Collection>
-        </Annotation>
-      </Annotations>
-      <Annotations Target="microsoft.graph.cloudPcGalleryImage/recommendedSku">
-        <Annotation Term="Org.OData.Core.V1.Revisions">
-          <Collection>
-            <Record>
-              <PropertyValue Property="Date" Date="2023-10-11" />
-              <PropertyValue Property="Description" String="Starting from December 7, 2026, recommendedSku property will no longer be supported and will be marked as deprecated. This property will not be included as part of the API response. No replacement is planned." />
-              <PropertyValue Property="Kind">
-                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
-              </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2026-12-07" />
-              <PropertyValue Property="Version" String="2023-10/recommendedSku" />
-            </Record>
-          </Collection>
-        </Annotation>
-      </Annotations>
-      <Annotations Target="microsoft.graph.cloudPcGalleryImage/sku">
-        <Annotation Term="Org.OData.Core.V1.Revisions">
-          <Collection>
-            <Record>
-              <PropertyValue Property="Date" Date="2023-10-11" />
-              <PropertyValue Property="Description" String="Starting from December 7, 2026, this property will no longer be supported and will be marked as deprecated. Please use skuName instead." />
-              <PropertyValue Property="Kind">
-                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
-              </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2026-12-07" />
-              <PropertyValue Property="Version" String="2023-10/sku" />
-            </Record>
-          </Collection>
-        </Annotation>
-      </Annotations>
-      <Annotations Target="microsoft.graph.cloudPcGalleryImage/skuDisplayName">
-        <Annotation Term="Org.OData.Core.V1.Revisions">
-          <Collection>
-            <Record>
-              <PropertyValue Property="Date" Date="2023-10-11" />
-              <PropertyValue Property="Description" String="Starting from December 7, 2026, skuDisplayName property will no longer be supported and will be marked as deprecated. This property will not be included as part of the API response. Please use displayName instead." />
-              <PropertyValue Property="Kind">
-                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
-              </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2026-12-07" />
-              <PropertyValue Property="Version" String="2023-10/skuDisplayName" />
             </Record>
           </Collection>
         </Annotation>
@@ -52326,21 +52212,6 @@
           </Collection>
         </Annotation>
       </Annotations>
-      <Annotations Target="microsoft.graph.cloudPcSourceDeviceImage/id">
-        <Annotation Term="Org.OData.Core.V1.Revisions">
-          <Collection>
-            <Record>
-              <PropertyValue Property="Date" Date="2023-10-11" />
-              <PropertyValue Property="Description" String="Starting from December 7, 2026, this property will no longer be supported and will be marked as deprecated. Please use resourceId instead." />
-              <PropertyValue Property="Kind">
-                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
-              </PropertyValue>
-              <PropertyValue Property="RemovalDate" Date="2026-12-07" />
-              <PropertyValue Property="Version" String="2023-10/id" />
-            </Record>
-          </Collection>
-        </Annotation>
-      </Annotations>
       <Annotations Target="microsoft.graph.cloudPcStatus/updatingSingleSignOn">
         <Annotation Term="Org.OData.Core.V1.Revisions">
           <Collection>
@@ -52397,6 +52268,21 @@
               </PropertyValue>
               <PropertyValue Property="RemovalDate" Date="2023-12-01" />
               <PropertyValue Property="Version" String="2023-08/selfServiceEnabled" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.cloudPcUserSettingsPersistenceConfiguration/userSettingsPersistenceStorageSizeCategory">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2026-09-11" />
+              <PropertyValue Property="Description" String="January 11, 2027 is the announced retirement date. Before that date, this property is omitted from default GET/LIST responses but remains available with explicit $select. POST/PATCH requests that set it are rejected when dynamic storage sizing is enabled and accepted otherwise. Existing policy-level sizes carry over automatically to assignments, and assignment-level configuration takes precedence. Use allocatedStorageSizeCategory in cloudPCUserSettingsPersistenceDetail.storageConfiguration instead." />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2027-01-11" />
+              <PropertyValue Property="Version" String="2026-09/userSettingsPersistenceStorageSizeCategory" />
             </Record>
           </Collection>
         </Annotation>
@@ -61645,6 +61531,20 @@
               </PropertyValue>
               <PropertyValue Property="RemovalDate" Date="2025-11-14" />
               <PropertyValue Property="Version" String="2024-11/PrivatePreview:entraRecoveryServicesAPI" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="microsoft.graph.directory/remoteTenantGroups">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2025-12-02" />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2028-12-07" />
+              <PropertyValue Property="Version" String="2025-03/PrivatePreview:remoteTenantGroupsAPI" />
             </Record>
           </Collection>
         </Annotation>
@@ -78875,6 +78775,20 @@
       <Annotations Target="microsoft.graph.remoteLockActionResult/unlockPin">
         <Annotation Term="Org.OData.Core.V1.Description" String="Pin to unlock the client" />
       </Annotations>
+      <Annotations Target="microsoft.graph.remoteTenantGroup">
+        <Annotation Term="Org.OData.Core.V1.Revisions">
+          <Collection>
+            <Record>
+              <PropertyValue Property="Date" Date="2025-12-02" />
+              <PropertyValue Property="Kind">
+                <EnumMember>Org.OData.Core.V1.RevisionKind/Deprecated</EnumMember>
+              </PropertyValue>
+              <PropertyValue Property="RemovalDate" Date="2028-12-07" />
+              <PropertyValue Property="Version" String="2025-03/PrivatePreview:remoteTenantGroupsAPI" />
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
       <Annotations Target="microsoft.graph.removeAllDevicesFromManagement(microsoft.graph.user)">
         <Annotation Term="Org.OData.Core.V1.Description" String="Retire all devices from management for this user" />
       </Annotations>
@@ -80194,6 +80108,24 @@
       <Annotations Target="microsoft.graph.security.deployFeatureActivityRecord">
         <Annotation Term="Org.OData.Core.V1.Description" String="Audit data for Deploy Feature Activity events." />
       </Annotations>
+      <Annotations Target="microsoft.graph.security.detectionRule">
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true" />
+            <PropertyValue Property="Upsertable" Bool="true" />
+          </Record>
+        </Annotation>
+      </Annotations>
       <Annotations Target="microsoft.graph.security.detonationBehaviourDetails">
         <Annotation Term="Org.OData.Core.V1.Revisions">
           <Collection>
@@ -81247,6 +81179,90 @@
       <Annotations Target="microsoft.graph.security.windows365CustomerLockboxAuditRecord">
         <Annotation Term="Org.OData.Core.V1.Description" String="Audit data for Windows365 Customer Lockbox events." />
       </Annotations>
+      <Annotations Target="microsoft.graph.security.workbook">
+        <Annotation Term="Org.OData.Capabilities.V1.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true" />
+            <PropertyValue Property="NonInsertableProperties">
+              <Collection>
+                <PropertyPath>createdAtDateTime</PropertyPath>
+                <PropertyPath>createdByUpn</PropertyPath>
+                <PropertyPath>etag</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>lastUpdatedByUpn</PropertyPath>
+                <PropertyPath>updatedAtDateTime</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="RequiredProperties">
+              <Collection>
+                <PropertyPath>content</PropertyPath>
+                <PropertyPath>name</PropertyPath>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.ReadRestrictions">
+          <Record>
+            <PropertyValue Property="Readable" Bool="true" />
+            <PropertyValue Property="ReadByKeyRestrictions">
+              <Record>
+                <PropertyValue Property="Readable" Bool="true" />
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Capabilities.V1.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="NonUpdatableProperties">
+              <Collection>
+                <PropertyPath>createdAtDateTime</PropertyPath>
+                <PropertyPath>createdByUpn</PropertyPath>
+                <PropertyPath>etag</PropertyPath>
+                <PropertyPath>id</PropertyPath>
+                <PropertyPath>lastUpdatedByUpn</PropertyPath>
+                <PropertyPath>updatedAtDateTime</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="RequiredProperties">
+              <Collection>
+                <PropertyPath>content</PropertyPath>
+                <PropertyPath>name</PropertyPath>
+              </Collection>
+            </PropertyValue>
+            <PropertyValue Property="Updatable" Bool="true" />
+            <PropertyValue Property="UpdateMethod">
+              <EnumMember>Org.OData.Capabilities.V1.HttpMethod/PATCH</EnumMember>
+            </PropertyValue>
+            <PropertyValue Property="Upsertable" Bool="true" />
+          </Record>
+        </Annotation>
+        <Annotation Term="Org.OData.Core.V1.Description" String="A tenant-scoped Microsoft Security workbook containing a display name and arbitrary JSON content." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.workbook/createdAtDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Immutable" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.workbook/createdByUpn">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+        <Annotation Term="Org.OData.Core.V1.Immutable" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.workbook/etag">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.workbook/lastUpdatedByUpn">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.workbook/updatedAtDateTime">
+        <Annotation Term="Org.OData.Core.V1.Computed" Bool="true" />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security.workbookContent">
+        <Annotation Term="Org.OData.Core.V1.Description" String="An open dictionary containing the workbook JSON document." />
+      </Annotations>
       <Annotations Target="microsoft.graph.security.workIQAdminActivity">
         <Annotation Term="Org.OData.Core.V1.Description" String="Audit data for Work IQ Admin Activity events." />
       </Annotations>
@@ -81258,6 +81274,13 @@
       </Annotations>
       <Annotations Target="microsoft.graph.security.yammerUserHidingAuditRecord">
         <Annotation Term="Org.OData.Core.V1.Description" String="Audit data for Yammer User Hiding events." />
+      </Annotations>
+      <Annotations Target="microsoft.graph.security/workbooks">
+        <Annotation Term="Org.OData.Capabilities.V1.SelectSupport">
+          <Record>
+            <PropertyValue Property="Supported" Bool="true" />
+          </Record>
+        </Annotation>
       </Annotations>
       <Annotations Target="microsoft.graph.securityBaselineCategoryStateSummary">
         <Annotation Term="Org.OData.Core.V1.Description" String="The security baseline per category compliance state summary for the security baseline of the account." />
@@ -96411,6 +96434,12 @@
         <Member Name="syncing" Value="9" />
         <Member Name="unknownFutureValue" Value="10" />
       </EnumType>
+      <EnumType Name="detectionRuleStatus">
+        <Member Name="enabled" Value="0" />
+        <Member Name="disabled" Value="1" />
+        <Member Name="autoDisabled" Value="2" />
+        <Member Name="unknownFutureValue" Value="3" />
+      </EnumType>
       <EnumType Name="detectionSource">
         <Member Name="unknown" Value="0" />
         <Member Name="microsoftDefenderForEndpoint" Value="1" />
@@ -97037,6 +97066,21 @@
         <Property Name="identifier" Type="Edm.String" Nullable="false" />
         <Property Name="identityProvider" Type="self.identityProvider" Nullable="false" />
       </ComplexType>
+      <ComplexType Name="accountEntityMapping" BaseType="self.entityMapping">
+        <Property Name="aadUserIdColumn" Type="Edm.String" />
+        <Property Name="dnsDomainColumn" Type="Edm.String" />
+        <Property Name="nameColumn" Type="Edm.String" />
+        <Property Name="ntDomainColumn" Type="Edm.String" />
+        <Property Name="sidColumn" Type="Edm.String" />
+        <Property Name="upnColumn" Type="Edm.String" />
+        <Property Name="upnSuffixColumn" Type="Edm.String" />
+      </ComplexType>
+      <ComplexType Name="accountObjectIdAction" BaseType="self.automatedAction">
+        <Property Name="accountObjectIdColumn" Type="Edm.String" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="accountSidAction" BaseType="self.automatedAction">
+        <Property Name="accountSidColumn" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="activeDirectoryDomainEvidence" BaseType="self.alertEvidence">
         <Property Name="activeDirectoryDomainName" Type="Edm.String" />
         <Property Name="trustedDomains" Type="Collection(self.activeDirectoryDomainEvidence)" Nullable="false" />
@@ -97072,6 +97116,7 @@
         <Property Name="createdByDisplayName" Type="Edm.String" />
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
       </ComplexType>
+      <ComplexType Name="alertCustomDetails" BaseType="self.dictionary" OpenType="true" />
       <ComplexType Name="alertEvidence">
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
         <Property Name="detailedRoles" Type="Collection(Edm.String)" />
@@ -97083,6 +97128,18 @@
       </ComplexType>
       <ComplexType Name="alertSubmissionAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="alertSubmissionResultDetailAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="alertTemplate">
+        <Property Name="customDetails" Type="self.alertCustomDetails" />
+        <Property Name="description" Type="Edm.String" Nullable="false" />
+        <Property Name="entityMappings" Type="self.entityMappingConfiguration" Nullable="false" />
+        <Property Name="recommendedActions" Type="Edm.String" />
+        <Property Name="severity" Type="self.alertSeverity" Nullable="false" />
+        <Property Name="tactics" Type="Collection(self.mitreTactic)" Nullable="false" />
+        <Property Name="title" Type="Edm.String" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="amazonResourceEntityMapping" BaseType="self.entityMapping">
+        <Property Name="amazonResourceIdColumn" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="amazonResourceEvidence" BaseType="self.alertEvidence">
         <Property Name="amazonAccountId" Type="Edm.String" />
         <Property Name="amazonResourceId" Type="Edm.String" />
@@ -97170,6 +97227,25 @@
       </ComplexType>
       <ComplexType Name="auditRecordTypeDictionary" OpenType="true" />
       <ComplexType Name="auditSearchAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="automatedAction" Abstract="true" />
+      <ComplexType Name="automatedActionSet">
+        <Property Name="allowFiles" Type="Collection(self.fileAction)" />
+        <Property Name="blockFiles" Type="Collection(self.fileAction)" />
+        <Property Name="collectInvestigationPackages" Type="Collection(self.deviceAction)" />
+        <Property Name="disableUsers" Type="Collection(self.accountSidAction)" />
+        <Property Name="forceUserPasswordResets" Type="Collection(self.accountSidAction)" />
+        <Property Name="hardDeleteEmails" Type="Collection(self.emailAction)" />
+        <Property Name="initiateInvestigations" Type="Collection(self.deviceAction)" />
+        <Property Name="isolateDevices" Type="Collection(self.isolateDeviceAction)" />
+        <Property Name="markUsersAsCompromised" Type="Collection(self.accountObjectIdAction)" />
+        <Property Name="moveEmailsToDeletedItems" Type="Collection(self.emailAction)" />
+        <Property Name="moveEmailsToInbox" Type="Collection(self.emailAction)" />
+        <Property Name="moveEmailsToJunk" Type="Collection(self.emailAction)" />
+        <Property Name="restrictAppExecutions" Type="Collection(self.deviceAction)" />
+        <Property Name="runAntivirusScans" Type="Collection(self.deviceAction)" />
+        <Property Name="softDeleteEmails" Type="Collection(self.emailAction)" />
+        <Property Name="stopAndQuarantineFiles" Type="Collection(self.stopAndQuarantineFileAction)" />
+      </ComplexType>
       <ComplexType Name="azfwApplicationRuleAggregationEventRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="azfwDnsQueryEventRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="azfwNetworkRuleEventRecord" BaseType="self.auditData" OpenType="true" />
@@ -97177,6 +97253,9 @@
       <ComplexType Name="azureActiveDirectoryAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="azureActiveDirectoryStsLogonAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="azureAISearchAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="azureResourceEntityMapping" BaseType="self.entityMapping">
+        <Property Name="resourceIdColumn" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="azureResourceEvidence" BaseType="self.alertEvidence">
         <Property Name="resourceId" Type="Edm.String" />
         <Property Name="resourceName" Type="Edm.String" />
@@ -97205,6 +97284,10 @@
       <ComplexType Name="cdpLogRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="cdpOcrBillingRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="cdpResourceScopeChangeEventRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="cloudApplicationEntityMapping" BaseType="self.entityMapping">
+        <Property Name="appIdColumn" Type="Edm.String" />
+        <Property Name="nameColumn" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="cloudApplicationEvidence" BaseType="self.alertEvidence">
         <Property Name="appId" Type="Edm.Int64" />
         <Property Name="displayName" Type="Edm.String" />
@@ -97327,6 +97410,11 @@
       <ComplexType Name="deploymentAccessKeyType">
         <Property Name="deploymentAccessKey" Type="Edm.String" Nullable="false" />
       </ComplexType>
+      <ComplexType Name="detectionAction">
+        <Property Name="alertTemplate" Type="self.alertTemplate" Nullable="false" />
+        <Property Name="automatedActions" Type="self.automatedActionSet" />
+        <Property Name="organizationalScope" Type="self.organizationalScope" />
+      </ComplexType>
       <ComplexType Name="detonationBehaviourDetails">
         <Property Name="actionStatus" Type="Edm.String" />
         <Property Name="behaviourCapability" Type="Edm.String" />
@@ -97362,6 +97450,9 @@
         <Property Name="contactedUrls" Type="Collection(Edm.String)" />
         <Property Name="droppedfiles" Type="Collection(Edm.String)" />
       </ComplexType>
+      <ComplexType Name="deviceAction" BaseType="self.automatedAction">
+        <Property Name="deviceIdColumn" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="deviceDiscoverySettingsAuthenticatedScansRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="deviceDiscoverySettingsExclusionRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="deviceDiscoverySettingsRecord" BaseType="self.auditData" OpenType="true" />
@@ -97395,6 +97486,11 @@
       <ComplexType Name="dlpEndpointAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="dlpImportResultAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="dlpSensitiveInformationTypeRulePackageCmdletRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="dnsEntityMapping" BaseType="self.entityMapping">
+        <Property Name="domainNameColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="hostIpAddressColumn" Type="Edm.String" />
+        <Property Name="serverIpColumn" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="dnsEvidence" BaseType="self.alertEvidence">
         <Property Name="dnsServerIp" Type="self.ipEvidence" />
         <Property Name="domainName" Type="Edm.String" />
@@ -97410,6 +97506,10 @@
       <ComplexType Name="dynamics365BusinessCentralAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="ecsContentMetadata" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="ehrConnectorAuditBaseRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="emailAction" BaseType="self.automatedAction">
+        <Property Name="networkMessageIdColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="recipientColumn" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="emailSender">
         <Property Name="displayName" Type="Edm.String" />
         <Property Name="domainName" Type="Edm.String" />
@@ -97421,6 +97521,26 @@
         <Property Name="entityType" Type="self.manualAlertEntityType" Nullable="false" />
         <Property Name="identifierValue" Type="Edm.String" Nullable="false" />
         <Property Name="role" Type="self.entityDefinitionInputRole" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="entityMapping" Abstract="true" />
+      <ComplexType Name="entityMappingConfiguration">
+        <Property Name="accounts" Type="Collection(self.accountEntityMapping)" Nullable="false" />
+        <Property Name="amazonResources" Type="Collection(self.amazonResourceEntityMapping)" Nullable="false" />
+        <Property Name="azureResources" Type="Collection(self.azureResourceEntityMapping)" Nullable="false" />
+        <Property Name="cloudApplications" Type="Collection(self.cloudApplicationEntityMapping)" Nullable="false" />
+        <Property Name="dns" Type="Collection(self.dnsEntityMapping)" Nullable="false" />
+        <Property Name="files" Type="Collection(self.fileEntityMapping)" Nullable="false" />
+        <Property Name="googleCloudResources" Type="Collection(self.googleCloudResourceEntityMapping)" Nullable="false" />
+        <Property Name="hosts" Type="Collection(self.hostEntityMapping)" Nullable="false" />
+        <Property Name="ips" Type="Collection(self.ipEntityMapping)" Nullable="false" />
+        <Property Name="mailboxes" Type="Collection(self.mailboxEntityMapping)" Nullable="false" />
+        <Property Name="mailClusters" Type="Collection(self.mailClusterEntityMapping)" Nullable="false" />
+        <Property Name="mailMessages" Type="Collection(self.mailMessageEntityMapping)" Nullable="false" />
+        <Property Name="oAuthApplications" Type="Collection(self.oAuthApplicationEntityMapping)" Nullable="false" />
+        <Property Name="processes" Type="Collection(self.processEntityMapping)" Nullable="false" />
+        <Property Name="registryValues" Type="Collection(self.registryValueEntityMapping)" Nullable="false" />
+        <Property Name="securityGroups" Type="Collection(self.securityGroupEntityMapping)" Nullable="false" />
+        <Property Name="urls" Type="Collection(self.urlEntityMapping)" Nullable="false" />
       </ComplexType>
       <ComplexType Name="eopSubmissionFeedEntityAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="eventPropagationResult">
@@ -97445,6 +97565,11 @@
       </ComplexType>
       <ComplexType Name="fabricAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="fabricPolicyRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="fileAction" BaseType="self.automatedAction">
+        <Property Name="deviceGroupNames" Type="Collection(Edm.String)" />
+        <Property Name="sha1Column" Type="Edm.String" />
+        <Property Name="sha256Column" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="fileDetails">
         <Property Name="fileName" Type="Edm.String" />
         <Property Name="filePath" Type="Edm.String" />
@@ -97456,6 +97581,11 @@
         <Property Name="sha256" Type="Edm.String" />
         <Property Name="sha256Ac" Type="Edm.String" />
         <Property Name="signer" Type="Edm.String" />
+      </ComplexType>
+      <ComplexType Name="fileEntityMapping" BaseType="self.entityMapping">
+        <Property Name="nameColumn" Type="Edm.String" />
+        <Property Name="sha1Column" Type="Edm.String" />
+        <Property Name="sha256Column" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="fileEvidence" BaseType="self.alertEvidence">
         <Property Name="detectionStatus" Type="self.detectionStatus" />
@@ -97515,6 +97645,9 @@
         <Property Name="userId" Type="Edm.String" />
         <Property Name="webUrl" Type="Edm.String" />
       </ComplexType>
+      <ComplexType Name="googleCloudResourceEntityMapping" BaseType="self.entityMapping">
+        <Property Name="fullResourceNameColumn" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="googleCloudResourceEvidence" BaseType="self.alertEvidence">
         <Property Name="fullResourceName" Type="Edm.String" />
         <Property Name="location" Type="Edm.String" />
@@ -97527,6 +97660,13 @@
       <ComplexType Name="hardDeleteEmailIncidentTaskResponseAction" BaseType="self.incidentTaskResponseAction" />
       <ComplexType Name="healthcareSignalRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="hostedRpaAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="hostEntityMapping" BaseType="self.entityMapping">
+        <Property Name="deviceIdColumn" Type="Edm.String" />
+        <Property Name="dnsDomainColumn" Type="Edm.String" />
+        <Property Name="nameColumn" Type="Edm.String" />
+        <Property Name="netBiosNameColumn" Type="Edm.String" />
+        <Property Name="ntDomainColumn" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="hostLogonSessionEvidence" BaseType="self.alertEvidence">
         <Property Name="account" Type="self.userEvidence" />
         <Property Name="endUtcDateTime" Type="Edm.DateTimeOffset" />
@@ -97594,6 +97734,10 @@
         <Property Name="sourceRef" Type="self.urlEvidence" />
         <Property Name="zone" Type="Edm.String" />
       </ComplexType>
+      <ComplexType Name="ipEntityMapping" BaseType="self.entityMapping">
+        <Property Name="addressColumn" Type="Edm.String" />
+        <Property Name="scopeColumn" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="ipEvidence" BaseType="self.alertEvidence">
         <Property Name="countryLetterCode" Type="Edm.String" />
         <Property Name="ipAddress" Type="Edm.String" />
@@ -97602,6 +97746,9 @@
       </ComplexType>
       <ComplexType Name="irmActivityAuditTrailRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="irmUserDefinedDetectionRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="isolateDeviceAction" BaseType="self.deviceAction">
+        <Property Name="isolationType" Type="self.isolationType" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="isolateDeviceIncidentTaskResponseAction" BaseType="self.incidentTaskResponseAction">
         <Property Name="isolationType" Type="self.isolationType" Nullable="false" />
       </ComplexType>
@@ -97681,11 +97828,18 @@
         <Property Name="mailboxPrimaryAddress" Type="Edm.String" />
         <Property Name="upn" Type="Edm.String" />
       </ComplexType>
+      <ComplexType Name="mailboxEntityMapping" BaseType="self.entityMapping">
+        <Property Name="primaryAddressColumn" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="mailboxEvidence" BaseType="self.alertEvidence">
         <Property Name="displayName" Type="Edm.String" />
         <Property Name="primaryAddress" Type="Edm.String" />
         <Property Name="upn" Type="Edm.String" />
         <Property Name="userAccount" Type="self.userAccount" />
+      </ComplexType>
+      <ComplexType Name="mailClusterEntityMapping" BaseType="self.entityMapping">
+        <Property Name="queryColumn" Type="Edm.String" />
+        <Property Name="sourceColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="mailClusterEvidence" BaseType="self.alertEvidence">
         <Property Name="clusterBy" Type="Edm.String" />
@@ -97694,6 +97848,12 @@
         <Property Name="networkMessageIds" Type="Collection(Edm.String)" />
         <Property Name="query" Type="Edm.String" />
         <Property Name="urn" Type="Edm.String" />
+      </ComplexType>
+      <ComplexType Name="mailMessageEntityMapping" BaseType="self.entityMapping">
+        <Property Name="networkMessageIdColumn" Type="Edm.String" />
+        <Property Name="recipientColumn" Type="Edm.String" />
+        <Property Name="senderColumn" Type="Edm.String" />
+        <Property Name="subjectColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="mailSubmissionData" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="malwareEvidence" BaseType="self.alertEvidence">
@@ -97761,6 +97921,14 @@
       <ComplexType Name="mipExactDataMatchAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="mipLabelAnalyticsAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="mipLabelAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="mitreTactic">
+        <Property Name="tactic" Type="Edm.String" Nullable="false" />
+        <Property Name="techniques" Type="Collection(self.mitreTechnique)" Nullable="false" />
+      </ComplexType>
+      <ComplexType Name="mitreTechnique">
+        <Property Name="subTechniques" Type="Collection(Edm.String)" />
+        <Property Name="technique" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="mosAgentInfoRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="mosAgentInfoRecordV2" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="ms365dCustomDetectionAuditRecord" BaseType="self.auditData" OpenType="true" />
@@ -97789,6 +97957,9 @@
         <Property Name="vlans" Type="Collection(Edm.String)" />
       </ComplexType>
       <ComplexType Name="noisyAlertPolicyAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="oAuthApplicationEntityMapping" BaseType="self.entityMapping">
+        <Property Name="oAuthAppIdColumn" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="oauthApplicationEvidence" BaseType="self.alertEvidence">
         <Property Name="appId" Type="Edm.String" />
         <Property Name="displayName" Type="Edm.String" />
@@ -97808,6 +97979,9 @@
       <ComplexType Name="onPremisesFileShareScannerDLPAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="onPremisesSharePointScannerDLPAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="organizationalDataInM365AuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="organizationalScope">
+        <Property Name="deviceGroups" Type="Collection(Edm.String)" />
+      </ComplexType>
       <ComplexType Name="outlookCopilotAutomationAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="owaGetAccessTokenForResourceAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="p4aiAssessmentCategoryRecord" BaseType="self.auditData" OpenType="true" />
@@ -97861,6 +98035,10 @@
       <ComplexType Name="privacyRemediationRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="privaPrivacyAssessmentOperationRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="privaPrivacyConsentOperationRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="processEntityMapping" BaseType="self.entityMapping">
+        <Property Name="sha1Column" Type="Edm.String" />
+        <Property Name="sha256Column" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="processEvidence" BaseType="self.alertEvidence">
         <Property Name="detectionStatus" Type="self.detectionStatus" />
         <Property Name="imageFile" Type="self.fileDetails" />
@@ -97887,6 +98065,9 @@
       <ComplexType Name="purviewMCRecommendationRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="purviewPostureAgentAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="quarantineAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="queryCondition">
+        <Property Name="queryText" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="recommendedHuntingQuery">
         <Property Name="kqlText" Type="Edm.String" />
       </ComplexType>
@@ -97900,6 +98081,10 @@
       <ComplexType Name="registryKeyEvidence" BaseType="self.alertEvidence">
         <Property Name="registryHive" Type="Edm.String" />
         <Property Name="registryKey" Type="Edm.String" />
+      </ComplexType>
+      <ComplexType Name="registryValueEntityMapping" BaseType="self.entityMapping">
+        <Property Name="keyColumn" Type="Edm.String" />
+        <Property Name="valueNameColumn" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="registryValueEvidence" BaseType="self.alertEvidence">
         <Property Name="mdeDeviceId" Type="Edm.String" />
@@ -97937,6 +98122,9 @@
       </ComplexType>
       <ComplexType Name="retentionPolicyAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="rtiOperationsAgentAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="ruleSchedule">
+        <Property Name="frequency" Type="Edm.Duration" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="runAntivirusScanIncidentTaskResponseAction" BaseType="self.incidentTaskResponseAction" />
       <ComplexType Name="sasTokenEvidence" BaseType="self.alertEvidence">
         <Property Name="allowedIpAddresses" Type="Edm.String" />
@@ -97963,6 +98151,11 @@
       <ComplexType Name="securityComplianceUserChangeAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="securityCopilotIdentityManagementAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="securityDevelopmentLifecycleAILogAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="securityGroupEntityMapping" BaseType="self.entityMapping">
+        <Property Name="distinguishedNameColumn" Type="Edm.String" />
+        <Property Name="objectIdColumn" Type="Edm.String" />
+        <Property Name="sidColumn" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="securityGroupEvidence" BaseType="self.alertEvidence">
         <Property Name="activeDirectoryObjectGuid" Type="Edm.Guid" />
         <Property Name="displayName" Type="Edm.String" />
@@ -98028,6 +98221,10 @@
       <ComplexType Name="sonarSubmissionEntityAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="sonarUrlDetonationEntityAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="sparkCoreCustomLivePoolRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="stopAndQuarantineFileAction" BaseType="self.automatedAction">
+        <Property Name="deviceIdColumn" Type="Edm.String" Nullable="false" />
+        <Property Name="sha1Column" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="stopAndQuarantineFileIncidentTaskResponseAction" BaseType="self.incidentTaskResponseAction">
         <Property Name="deviceId" Type="Edm.String" />
       </ComplexType>
@@ -98123,6 +98320,9 @@
       <ComplexType Name="urbacAssignmentAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="urbacEnableStateAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="urbacRoleAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="urlEntityMapping" BaseType="self.entityMapping">
+        <Property Name="addressColumn" Type="Edm.String" Nullable="false" />
+      </ComplexType>
       <ComplexType Name="urlEvidence" BaseType="self.alertEvidence">
         <Property Name="url" Type="Edm.String" />
       </ComplexType>
@@ -98182,6 +98382,7 @@
       <ComplexType Name="wdatpAlertsAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="webContentFilteringAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="windows365CustomerLockboxAuditRecord" BaseType="self.auditData" OpenType="true" />
+      <ComplexType Name="workbookContent" BaseType="graph.Dictionary" OpenType="true" />
       <ComplexType Name="workIQAdminActivity" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="workplaceAnalyticsAuditRecord" BaseType="self.auditData" OpenType="true" />
       <ComplexType Name="yammerAuditRecord" BaseType="self.auditData" OpenType="true" />
@@ -98370,6 +98571,18 @@
         <Property Name="status" Type="self.dataSourceContainerStatus" />
       </EntityType>
       <EntityType Name="departmentTemplate" BaseType="self.filePlanDescriptorTemplate" />
+      <EntityType Name="detectionRule" BaseType="graph.entity">
+        <Property Name="createdBy" Type="Edm.String" Nullable="false" />
+        <Property Name="createdDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
+        <Property Name="description" Type="Edm.String" />
+        <Property Name="detectionAction" Type="self.detectionAction" Nullable="false" />
+        <Property Name="displayName" Type="Edm.String" Nullable="false" />
+        <Property Name="lastModifiedBy" Type="Edm.String" Nullable="false" />
+        <Property Name="lastModifiedDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
+        <Property Name="queryCondition" Type="self.queryCondition" Nullable="false" />
+        <Property Name="schedule" Type="self.ruleSchedule" Nullable="false" />
+        <Property Name="status" Type="self.detectionRuleStatus" Nullable="false" />
+      </EntityType>
       <EntityType Name="discoveredCloudAppDetail" BaseType="graph.entity">
         <Property Name="category" Type="self.appCategory" Nullable="false" />
         <Property Name="description" Type="Edm.String" />
@@ -98801,6 +99014,9 @@
         <NavigationProperty Name="dispositionReviewStages" Type="Collection(self.dispositionReviewStage)" ContainsTarget="true" />
         <NavigationProperty Name="retentionEventType" Type="self.retentionEventType" />
       </EntityType>
+      <EntityType Name="rulesRoot" BaseType="graph.entity">
+        <NavigationProperty Name="detectionRules" Type="Collection(self.detectionRule)" ContainsTarget="true" />
+      </EntityType>
       <EntityType Name="search" BaseType="graph.entity" Abstract="true">
         <Property Name="contentQuery" Type="Edm.String" />
         <Property Name="createdBy" Type="graph.identitySet" />
@@ -98858,6 +99074,15 @@
         <Property Name="email" Type="Edm.String" Nullable="false" />
         <Property Name="includedSources" Type="self.sourceType" />
         <Property Name="siteWebUrl" Type="Edm.String" />
+      </EntityType>
+      <EntityType Name="workbook" BaseType="graph.entity">
+        <Property Name="content" Type="self.workbookContent" />
+        <Property Name="createdAtDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
+        <Property Name="createdByUpn" Type="Edm.String" />
+        <Property Name="etag" Type="Edm.String" />
+        <Property Name="lastUpdatedByUpn" Type="Edm.String" />
+        <Property Name="name" Type="Edm.String" Nullable="false" />
+        <Property Name="updatedAtDateTime" Type="Edm.DateTimeOffset" Nullable="false" />
       </EntityType>
       <Action Name="activate" IsBound="true">
         <Parameter Name="bindingParameter" Type="Collection(self.sensorCandidate)" />
